@@ -36,7 +36,7 @@ Rebuild with the intended production `SITE_URL` before publishing. `example.test
 
 ## Editorial review: not yet completed
 
-The first content set is AI-assisted and explicitly marked `needs-human-review`. A `lastVerified` date records the editorial check described on the page; it is not evidence of a live-model test or a human review.
+The first content set is AI-assisted and explicitly marked `needs-human-review`. A `lastVerified` date records the editorial check described on the page; it is not evidence of a live-model test or a human review. The content audit warns (without failing the build) when a published page's `lastVerified` date is more than 90 days old, so stale pages surface in build logs for a human re-check.
 
 For each of the 12 lessons, three blueprints, and six playbook guides, an identified human other than the author should record:
 

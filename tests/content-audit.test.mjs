@@ -91,3 +91,22 @@ test('duplicate YAML fields fail instead of silently replacing provenance', (t) 
   writeFileSync(join(f.contentDir, 'learn/first.md'), '---\ntitle: One lesson\nreviewStatus: needs-human-review\nreviewStatus: human-reviewed\n---\nExample.');
   assert.ok(f.audit().errors.some((error) => error.includes('invalid frontmatter')));
 });
+
+test('stale lastVerified dates on published entries warn without failing the build', (t) => {
+  const f = fixture(t);
+  f.write('first', { lastVerified: '2026-09-12' });
+  f.write('second', { order: 2, lastVerified: '2026-09-13' });
+  f.write('private', { draft: true, order: 3, lastVerified: '2025-01-01' });
+  const result = f.audit();
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /learn\/first\.md: lastVerified 2026-09-12 is 91 days old/);
+});
+
+test('the staleness window is configurable and must be a positive whole number', (t) => {
+  const f = fixture(t);
+  f.write('first', { lastVerified: '2026-12-01' });
+  assert.equal(f.audit({ staleAfterDays: 10 }).warnings.length, 1);
+  assert.equal(f.audit({ staleAfterDays: 11 }).warnings.length, 0);
+  assert.ok(f.audit({ staleAfterDays: 0 }).errors.some((error) => error.includes('staleAfterDays')));
+});

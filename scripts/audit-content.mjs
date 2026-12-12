@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { parseDocument } from 'yaml';
 
 const COLLECTIONS = ['learn', 'tools', 'playbook'];
+/** Quarterly re-verification window; PROJECT_BRIEF.md lists stale content as a high risk. */
+const DEFAULT_STALE_AFTER_DAYS = 90;
+const DAY_MS = 86_400_000;
 
 function filesIn(directory) {
   if (!existsSync(directory)) return [];
@@ -26,11 +29,14 @@ export function auditContent({
   contentDir = 'src/content',
   today = new Date().toISOString().slice(0, 10),
   minimums = { learn: 12, tools: 3, playbook: 6 },
+  staleAfterDays = DEFAULT_STALE_AFTER_DAYS,
 } = {}) {
   const errors = [];
+  const warnings = [];
   const entries = [];
   const todayDate = dateOnly(today);
-  if (!todayDate) return { errors: ['Content audit requires a valid current date.'], counts: {} };
+  if (!todayDate) return { errors: ['Content audit requires a valid current date.'], warnings, counts: {} };
+  if (!Number.isInteger(staleAfterDays) || staleAfterDays < 1) return { errors: ['Content audit staleAfterDays must be a positive whole number.'], warnings, counts: {} };
 
   for (const collection of COLLECTIONS) {
     const base = join(contentDir, collection);
@@ -81,6 +87,13 @@ export function auditContent({
   }
 
   const published = entries.filter((entry) => !entry.data.draft);
+  // Warn, never fail: an aging date needs a human re-check, not a blocked build.
+  for (const entry of published) {
+    const verified = dateOnly(entry.data.lastVerified);
+    if (!verified || verified > todayDate) continue;
+    const age = Math.round((Date.parse(`${todayDate}T00:00:00Z`) - Date.parse(`${verified}T00:00:00Z`)) / DAY_MS);
+    if (age > staleAfterDays) warnings.push(`${entry.path}: lastVerified ${verified} is ${age} days old (re-check after ${staleAfterDays} days)`);
+  }
   const counts = Object.fromEntries(COLLECTIONS.map((collection) => [collection, published.filter((entry) => entry.collection === collection && entry.data.locale === 'en').length]));
   for (const collection of COLLECTIONS) {
     const minimum = minimums[collection] ?? 0;
@@ -138,12 +151,16 @@ export function auditContent({
   }
   for (const lesson of lessons) visit(lesson.id);
 
-  return { errors, counts };
+  return { errors, warnings, counts };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const result = auditContent({ contentDir: process.argv[2] || join(project, 'src/content') });
+  if (result.warnings.length) {
+    console.warn(`Content audit: ${result.warnings.length} published page(s) are due for re-verification:`);
+    for (const warning of result.warnings) console.warn(`  - ${warning}`);
+  }
   if (result.errors.length) {
     console.error(`Content audit failed with ${result.errors.length} issue(s):`);
     for (const error of result.errors) console.error(`  - ${error}`);
