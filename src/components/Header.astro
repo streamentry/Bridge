@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+import { withBase, withoutBase } from '../lib/site';
+const current = withoutBase(Astro.url.pathname);
+const items = [
+  { label: 'Learn', href: '/learn/' },
+  { label: 'Build', href: '/build/' },
+  { label: 'Connect', href: '/playbook/' },
+  { label: 'About', href: '/about/' },
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="wordmark" href={withBase('/')} aria-label="Bridge home">
+      <span class="brand-mark">
+        <Icon name="community" size={29} />
+      </span>
+      Bridge<span class="brand-dot">.</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <ul class="nav-links">
+        {items.map((item) => (
+          <li>
+            <a
+              href={withBase(item.href)}
+              aria-current={current.startsWith(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <a class="button button-small header-cta" href={withBase('/start-here/')}>
+      Start here <Icon size={17} />
+    </a>
+  </div>
+</header>

@@ -1,0 +1,107 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Callout from '../components/Callout.astro';
+import { withBase } from '../lib/site';
+import results from '../../docs/model-evals/results.json';
+const title = 'Recorded blueprint checks and their limits';
+const description =
+  'Inspect Bridge’s synthetic prompt checks, including a failed missing-venue draft, the correction, exact inputs and outputs, and what remains untested.';
+---
+
+<PageLayout
+  {title}
+  {description}
+  path="/model-checks/"
+  eyebrow="Evidence · 12 December 2026"
+  heading="Keep the failures in the record."
+  lead="We tried the blueprint prompts on fictional inputs, checked each response against its source, and changed a prompt when it failed. Here is the evidence and what it can tell you."
+>
+  <Callout title="A small development check">
+    <p>
+      These runs help improve the examples. They do not establish reliability in your tool or
+      community. The separate translation prompt, human editorial review, and local pilots remain
+      untested or pending.
+    </p>
+  </Callout>
+  <div class="prose">
+    <h2>What did we observe?</h2>
+    <p>
+      The archive contains {results.totalExecutions} case responses across five batches. AI-assisted
+      assessment accepted 19 and rejected one. The current prompt versions met their four-case
+      checks. These are counts of selected examples, not a measured accuracy rate.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Current workflow</th>
+          <th scope="col">Accepted cases</th>
+          <th scope="col">Scope</th>
+        </tr>
+      </thead>
+      <tbody>
+        {results.summary.map((item) => (
+          <tr>
+            <th scope="row">
+              <a href={withBase(`/build/${item.blueprint}/`)}>{item.label}</a>
+              <br />
+              Version {item.version}
+            </th>
+            <td>
+              {item.passed} of {item.total}
+            </td>
+            <td>{item.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <h2>Which failure changed the prompt?</h2>
+    <p>
+      The original follow-up prompt received a confirmed event date and time but no venue. It
+      produced an incomplete recipient message containing <code>Location: [venue]</code>. A person
+      could accidentally send that unfinished text. The “incomplete” label did not satisfy the
+      intended rule to keep unknowns out of the message.
+    </p>
+    <p>
+      The revised prompt withholds the entire reminder until its required date, time, and location
+      are known. A second wording change distinguished a legitimate question to the recipient from
+      an unresolved question to the sender. Both revisions were rerun on the same four fixtures; the
+      original failure and intermediate responses remain in the archive.
+    </p>
+    <h2>How were the checks run?</h2>
+    <p>{results.method}</p>
+    <p>{results.model}</p>
+    <p>
+      Runners received the actual populated prompts and fictional inputs, without expected answers.
+      The recorded responses are preserved verbatim. No real personal data was used and no message
+      was sent.
+    </p>
+    <h2>What should you avoid inferring?</h2>
+    <ul>
+      {results.limitations.map((limitation) => (
+        <li>{limitation}</li>
+      ))}
+    </ul>
+    <h2>How can you check your own version?</h2>
+    <p>
+      Run fictional cases in the actual tool your group intends to use. Record its displayed model
+      name, date, prompt version, complete output, corrections, and reviewer decision. Compare the
+      total time, including checking and fixing, with a manual template. Keep all consequential
+      decisions with a responsible person.
+    </p>
+    <p>
+      <a href={withBase('/model-checks.json')} download>
+        Download the complete input, output, hash, and assessment record (JSON)
+      </a>
+      .
+    </p>
+    <p>
+      <a href={withBase('/playbook/adapt-a-tool/')}>Use the local adaptation guide</a> and{' '}
+      <a href={withBase('/playbook/run-a-pilot/')}>pilot protocol</a> to gather evidence from people
+      using the material.
+    </p>
+  </div>
+  <p class="small muted spaced">
+    By Bridge contributors · Recorded <time datetime={results.date}>12 December 2026</time> ·
+    AI-assisted assessment; human review pending. <a href={withBase('/changelog/')}>Changelog</a>
+  </p>
+</PageLayout>

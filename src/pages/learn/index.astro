@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import { withBase } from '../../lib/site';
+import { byOrder } from '../../lib/content';
+import { breadcrumb, webPage } from '../../lib/schema';
+const title = 'Small lessons for useful AI skills';
+const description =
+  'Learn practical AI skills in 12 short, free lessons. Use fictional exercises, check your answers, and follow a paper alternative when offline.';
+const path = '/learn/';
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Learn', path },
+];
+const lessons = (await getCollection('learn', ({ data }) => !data.draft)).sort(byOrder);
+const phases = [
+  {
+    name: 'Start',
+    label: 'Build your foundations',
+    description: 'Understand the tool. Protect your judgment.',
+  },
+  {
+    name: 'Practice',
+    label: 'Make everyday work easier',
+    description: 'Try a small task. Check the result.',
+  },
+  {
+    name: 'Share',
+    label: 'Make the skill travel',
+    description: 'Choose a workflow. Help someone else begin.',
+  },
+];
+---
+
+<BaseLayout
+  {title}
+  {description}
+  {path}
+  schema={[breadcrumb(crumbs), webPage(title, description, path, 'CollectionPage')]}
+>
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+    <header class="page-heading">
+      <p class="eyebrow">Learn · 12 small steps</p>
+      <h1>
+        A little practice.
+        <br />A useful new skill.
+      </h1>
+      <p class="lead">
+        Start with the basics or choose the skill you need today. Every lesson has something to try,
+        a way to check it, and an option that works on paper.
+      </p>
+    </header>
+    <div class="info-band">
+      <p>
+        <strong>No course account. No rush.</strong> Each lesson takes 20 minutes or less. Keep
+        notes in your own notebook; Bridge does not track your progress.
+      </p>
+      <a class="text-link" href={withBase('/downloads/')}>
+        Prefer paper? <Icon size={18} />
+      </a>
+    </div>
+    <div class="page-section">
+      {phases.map((phase, index) => (
+        <section class="learning-group" aria-labelledby={`phase-${index}`}>
+          <div class="group-heading">
+            <span class="eyebrow">
+              0{index + 1} / {phase.name}
+            </span>
+            <h2 id={`phase-${index}`}>{phase.label}</h2>
+          </div>
+          <p class="small muted" style="margin-bottom:20px">
+            {phase.description}
+          </p>
+          {lessons
+            .filter((lesson) => lesson.data.phase === phase.name)
+            .map((lesson) => (
+              <a class="lesson-preview" href={withBase(`/learn/${lesson.id}/`)}>
+                <span class="lesson-number">{String(lesson.data.order).padStart(2, '0')}</span>
+                <div>
+                  <h3>{lesson.data.title}</h3>
+                  <p>{lesson.data.objectives[0]}</p>
+                </div>
+                <span class="duration">
+                  {lesson.data.duration} min
+                  <Icon size={18} />
+                </span>
+              </a>
+            ))}
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

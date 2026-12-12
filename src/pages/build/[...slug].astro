@@ -1,0 +1,19 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import ToolLayout from '../../layouts/ToolLayout.astro';
+export async function getStaticPaths() {
+  return (await getCollection('tools', ({ data }) => !data.draft)).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+interface Props {
+  entry: CollectionEntry<'tools'>;
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<ToolLayout {entry} {headings}>
+  <Content />
+</ToolLayout>

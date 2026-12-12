@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/site';
+---
+
+<BaseLayout
+  title="Page not found — find your next step"
+  description="This Bridge page could not be found. Find a practical lesson, choose a tool blueprint, or return to the community playbook to keep learning."
+  path="/404/"
+  noindex
+>
+  <div class="container page-section">
+    <header class="page-heading">
+      <p class="eyebrow">404 · A small detour</p>
+      <h1>
+        Let’s find your
+        <br />
+        next step.
+      </h1>
+      <p class="lead">
+        That page isn’t here. The address may have changed, or a link may be incomplete.
+      </p>
+    </header>
+    <div class="hero-actions">
+      <a class="button" href={withBase('/')}>
+        Back to Bridge
+      </a>
+      <a class="button button-secondary" href={withBase('/learn/')}>
+        Explore the lessons
+      </a>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,110 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Icon from '../components/Icon.astro';
+import { withBase, SITE } from '../lib/site';
+const title = 'Take Bridge offline — printable community kit';
+const description =
+  'Download a facilitator kit, privacy checklist, session slides, and editable pilot templates. Print them, adapt them, and use Bridge without an account.';
+const downloads = [
+  {
+    title: 'Facilitator kit',
+    text: 'A 90-minute session plan, safe fictional practice task, and an accessible paper route.',
+    slug: 'bridge-facilitator-kit',
+    pdf: true,
+  },
+  {
+    title: 'Privacy checklist',
+    text: 'A short, practical check before choosing a tool, sharing an input, or keeping a record.',
+    slug: 'bridge-privacy-checklist',
+    pdf: true,
+  },
+  {
+    title: 'Pilot observation sheet',
+    text: 'Record the task, aggregate completion results, friction, and what needs to change.',
+    slug: 'bridge-pilot-observation',
+    pdf: false,
+  },
+  {
+    title: 'Tool evaluation log',
+    text: 'Keep the prompt version, fictional fixtures, results, and reviewer decisions together.',
+    slug: 'bridge-tool-evaluation',
+    pdf: false,
+  },
+  {
+    title: 'Case-study template',
+    text: 'Document what actually happened, with consent and without identifying participants.',
+    slug: 'bridge-case-study-template',
+    pdf: false,
+  },
+];
+---
+
+<PageLayout
+  {title}
+  {description}
+  path="/downloads/"
+  eyebrow="Offline & printable"
+  heading="Take the knowledge with you."
+  lead="Print a kit for the table, save a guide before you travel, or adapt the editable templates. Every exercise has a paper route, so an AI account is never the price of participation."
+  wide
+>
+  <div class="download-list">
+    {downloads.map((item) => (
+      <section class="download-card">
+        <Icon name="download" size={27} />
+        <h2>{item.title}</h2>
+        <p>{item.text}</p>
+        {item.pdf && (
+          <a class="button button-small" href={withBase(`/downloads/${item.slug}.pdf`)} download>
+            Download PDF <Icon name="download" size={16} />
+          </a>
+        )}
+        <a
+          class="text-link"
+          style="display:flex"
+          href={withBase(`/downloads/${item.slug}.md`)}
+          download
+        >
+          Get editable Markdown →
+        </a>
+      </section>
+    ))}
+    <section class="download-card">
+      <Icon name="book" size={27} />
+      <h2>Workshop slides</h2>
+      <p>
+        Ten simple slides with facilitator notes. Present from a browser or use its Print command to
+        save a PDF.
+      </p>
+      <a class="button button-small" href={withBase('/slides/')}>
+        Open the slides <Icon size={17} />
+      </a>
+    </section>
+  </div>
+  <div class="prose narrow">
+    <h2>How do you save a whole lesson?</h2>
+    <p>
+      Every lesson and guide has a “Get Markdown” link. This gives you a plain text copy you can
+      read in a text editor. You can also use your browser’s Print command to save an individual
+      page as a PDF.
+    </p>
+    <h2>Can your community host a full copy?</h2>
+    <p>
+      Yes. <a href={SITE.repository}>Download or fork the source repository</a>, follow the setup
+      guide, and serve the generated static files. No central Bridge account is required. To read a
+      saved website, use a local static server so directory links behave as they do online; simply
+      double-clicking a page can break navigation.
+    </p>
+    <h2>What should stay with an adaptation?</h2>
+    <p>
+      Keep the author credit, source link, version, license, and a note describing your changes. The
+      teaching content and original assets use{' '}
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Keep fictional
+      example labels and the review status visible.
+    </p>
+  </div>
+  <p class="small muted spaced">
+    By Bridge contributors · Last verified <time datetime="2026-12-12">12 December 2026</time> ·
+    Printable materials await human editorial review.
+  </p>
+</PageLayout>

@@ -1,0 +1,22 @@
+---
+import { withBase } from '../lib/site';
+import type { Breadcrumb } from '../lib/schema';
+interface Props {
+  items: Breadcrumb[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    {items.map((item, index) => (
+      <li>
+        {index === items.length - 1 ? (
+          <span aria-current="page">{item.name}</span>
+        ) : (
+          <a href={withBase(item.path)}>{item.name}</a>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

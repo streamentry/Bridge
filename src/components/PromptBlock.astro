@@ -1,0 +1,13 @@
+---
+interface Props {
+  prompt: string;
+  label?: string;
+}
+const { prompt, label = 'Try this prompt' } = Astro.props;
+---
+
+<div class="prompt-block">
+  <p class="eyebrow">{label}</p>
+  <pre><code>{prompt}</code></pre>
+  <p class="small muted">Use fictional or public information. Check the result before using it.</p>
+</div>

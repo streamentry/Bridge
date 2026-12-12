@@ -1,0 +1,17 @@
+{
+  "site": "https://streamentry.github.io/Bridge/",
+  "htmlPagesWithoutJavaScript": 33,
+  "accessibilityPages": 13,
+  "accessibilityViolations": [],
+  "viewportChecks": 18,
+  "externalRequests": [],
+  "failedResources": [],
+  "errors": [],
+  "screenshots": [
+    "screenshots/home-desktop.png",
+    "screenshots/home-hero.png",
+    "screenshots/home-mobile.png",
+    "screenshots/lesson-desktop.png"
+  ],
+  "browserVersion": "158.0.8127.0"
+}

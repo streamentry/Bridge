@@ -1,0 +1,68 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE, withBase } from '../lib/site';
+const title = 'Bridge content and project changelog';
+const description =
+  'See changes to Bridge lessons, tool blueprints, community guides, and the static site, with an honest record of editorial and pilot validation.';
+---
+
+<PageLayout
+  {title}
+  {description}
+  path="/changelog/"
+  eyebrow="Changelog"
+  heading="A visible record of change."
+  lead="Changes belong beside the material people rely on. This log distinguishes an implemented feature from a reviewed page or an observed result."
+>
+  <div class="prose">
+    <h2>0.1.0 implementation candidate · 12 December 2026</h2>
+    <ul>
+      <li>
+        Added the English curriculum: 12 practical lessons with fictional exercises, paper routes,
+        facilitator notes, and answer checks.
+      </li>
+      <li>
+        Added three blueprints for intake summaries, plain-language translation, and follow-up
+        drafts.
+      </li>
+      <li>
+        Added six community guides, editable workshop templates, printable PDFs, and session slides.
+      </li>
+      <li>
+        Built the static reading experience, course navigation, Markdown companions, feed, sitemap,
+        and publishing audits.
+      </li>
+      <li>
+        Added transparent editorial status, attribution, correction guidance, and privacy
+        boundaries.
+      </li>
+    </ul>
+    <p>
+      <strong>Pending:</strong> human editorial review, tests in intended consumer tools, bilingual
+      translation checks, two local pilots, and production hosting verification. There are no
+      measured deployment or learner-completion claims.
+    </p>
+    <h2>Follow-up prompt 0.1.2 · 12 December 2026</h2>
+    <p>
+      Recorded 20 synthetic case responses across five workspace-agent batches. Kept one initial
+      failure, changed the reminder prompt to withhold drafts with missing event details, clarified
+      recipient questions, and reran the four follow-up cases after each revision.{' '}
+      <a href={withBase('/model-checks/')}>Read the exact results and limitations</a>. English
+      simplification was checked; bilingual translation remains untested.
+    </p>
+    <h2>How should an adaptation log its changes?</h2>
+    <p>
+      Record the date, version, pages changed, reason, reviewer, and evidence. For example: “Changed
+      the fictional workshop location to match local vocabulary; no safety boundaries changed;
+      reviewer and evidence still pending.” Label proposed examples as examples.
+    </p>
+    <p>
+      For the exact code history, see <a href={`${SITE.repository}/commits`}>repository commits</a>.
+      To understand the verification labels, read the{' '}
+      <a href={withBase('/about/#how-is-the-content-checked')}>editorial policy</a>.
+    </p>
+  </div>
+  <p class="small muted spaced">
+    By Bridge contributors · Last verified <time datetime="2026-12-12">12 December 2026</time>.
+  </p>
+</PageLayout>

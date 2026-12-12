@@ -1,0 +1,83 @@
+---
+import type { MarkdownHeading } from 'astro';
+import type { CollectionEntry as Entry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import LastVerified from '../components/LastVerified.astro';
+import Icon from '../components/Icon.astro';
+import { withBase } from '../lib/site';
+import { contentPath, isoDate, type CollectionName } from '../lib/content';
+import { breadcrumb, type Schema } from '../lib/schema';
+interface Props {
+  entry: Entry<'learn'> | Entry<'tools'> | Entry<'playbook'>;
+  collection: CollectionName;
+  label: string;
+  eyebrow: string;
+  headings: MarkdownHeading[];
+  schema: Schema[];
+}
+const { entry, collection, label, eyebrow, headings, schema } = Astro.props;
+const path = contentPath(collection, entry.id);
+const section = path.split('/')[1];
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: label, path: `/${section}/` },
+  { name: entry.data.title, path },
+];
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  {path}
+  type="article"
+  published={isoDate(entry.data.published)}
+  modified={isoDate(entry.data.lastVerified)}
+  schema={[breadcrumb(crumbs), ...schema]}
+>
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+    <header class="page-heading article-heading">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1>{entry.data.title}</h1>
+      <p class="lead">{entry.data.description}</p>
+      <LastVerified
+        date={entry.data.lastVerified}
+        author={entry.data.author}
+        reviewStatus={entry.data.reviewStatus}
+        reviewer={entry.data.reviewer}
+        version={entry.data.version}
+      />
+      <div class="article-tools">
+        <button class="js-only" data-print type="button">
+          <Icon name="print" size={15} />
+          Print this guide
+        </button>
+        <a href={withBase(`/content/${collection}/${entry.id}.md`)} download>
+          <Icon name="download" size={15} />
+          Get Markdown
+        </a>
+      </div>
+    </header>
+    <div class="reading-layout">
+      <article class="reading-main">
+        <slot />
+      </article>
+      <aside class="reading-sidebar">
+        <nav class="toc-nav" aria-label="On this page">
+          <h2>On this page</h2>
+          <ul class="toc-list">
+            {headings
+              .filter((heading) => heading.depth === 2)
+              .map((heading) => (
+                <li>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+          </ul>
+        </nav>
+        <slot name="sidebar" />
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

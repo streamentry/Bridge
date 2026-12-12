@@ -1,0 +1,34 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { breadcrumb, type Schema } from '../lib/schema';
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  eyebrow: string;
+  heading: string;
+  lead: string;
+  schema?: Schema[];
+  wide?: boolean;
+}
+const { title, description, path, eyebrow, heading, lead, schema = [], wide = false } = Astro.props;
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: title, path },
+];
+---
+
+<BaseLayout {title} {description} {path} schema={[breadcrumb(crumbs), ...schema]}>
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+    <header class="page-heading">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1>{heading}</h1>
+      <p class="lead">{lead}</p>
+    </header>
+    <div class:list={['page-section', { narrow: !wide }]}>
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
