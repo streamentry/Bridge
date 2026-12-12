@@ -182,6 +182,12 @@ Prefer an observable improvement: a beginner completes a task with less help, a 
 
 The original specification is preserved in [PROJECT_BRIEF.md](PROJECT_BRIEF.md). Its unresolved `[reference:...]` markers and placeholder identities are historical planning material, not verified sources or deployed configuration. The implementation uses real repository identity, current Astro APIs, validated URLs, and explicit evidence boundaries.
 
+## Contribute, report, or govern
+
+- **Report a correction or outdated model behavior:** [Correction form](https://github.com/streamentry/Bridge/issues/new?template=correction.yml)
+- **Share a community session report (no attendee PII):** [Workshop Report form](https://github.com/streamentry/Bridge/issues/new?template=workshop-report.yml)
+- **Governance & design:** [AGENTS.md](AGENTS.md) · [DESIGN.md](DESIGN.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
+
 ## License
 
 - **Code:** [MIT](LICENSE).
