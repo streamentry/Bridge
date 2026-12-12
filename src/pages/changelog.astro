@@ -15,6 +15,31 @@ const description =
   lead="Changes belong beside the material people rely on. This log distinguishes an implemented feature from a reviewed page or an observed result."
 >
   <div class="prose">
+    <h2>0.1.1 portable pilot kit · 12 December 2026</h2>
+    <ul>
+      <li>
+        Added a complete offline ZIP. Extract it and open index.html directly; saved navigation,
+        lessons, guides, slides, prompts, PDFs, and Markdown work without a local server.
+      </li>
+      <li>
+        Added file integrity manifests, reproducible archive checksums, and browser verification of
+        the extracted kit with JavaScript and networking disabled.
+      </li>
+      <li>
+        Aligned the ten workshop slides with the facilitator kit’s repair-notice exercise, six
+        protected facts, break, second practice, and 90-minute agenda.
+      </li>
+      <li>
+        Executed the separate Vietnamese translation prompt. Kept the initial copied-instruction
+        failure, revised the prompt, and checked all six original cases plus two new cases.
+      </li>
+    </ul>
+    <p>
+      The complete prompt archive now has 34 case responses: 32 accepted and two rejected under
+      AI-assisted assessment. The current Vietnamese prompt met eight selected checks. Fluent human
+      review, actual-reader comprehension, local pilots, and public hosting remain pending.
+      <a href={withBase('/model-checks/')}> Inspect the evidence and its limits</a>.
+    </p>
     <h2>0.1.0 implementation candidate · 12 December 2026</h2>
     <ul>
       <li>
@@ -38,9 +63,10 @@ const description =
       </li>
     </ul>
     <p>
-      <strong>Pending:</strong> human editorial review, tests in intended consumer tools, bilingual
-      translation checks, two local pilots, and production hosting verification. There are no
-      measured deployment or learner-completion claims.
+      At this initial stage, human editorial review, tests in intended consumer tools, bilingual
+      translation checks, two local pilots, and production hosting verification were pending. The
+      later Vietnamese checks above add development evidence; there are still no measured deployment
+      or learner-completion claims.
     </p>
     <h2>Follow-up prompt 0.1.2 · 12 December 2026</h2>
     <p>
@@ -48,7 +74,8 @@ const description =
       failure, changed the reminder prompt to withhold drafts with missing event details, clarified
       recipient questions, and reran the four follow-up cases after each revision.{' '}
       <a href={withBase('/model-checks/')}>Read the exact results and limitations</a>. English
-      simplification was checked; bilingual translation remains untested.
+      simplification was checked at this stage; Vietnamese translation checks were added in the
+      0.1.1 update above.
     </p>
     <h2>How should an adaptation log its changes?</h2>
     <p>

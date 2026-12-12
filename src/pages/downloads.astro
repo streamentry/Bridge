@@ -48,6 +48,32 @@ const downloads = [
   lead="Print a kit for the table, save a guide before you travel, or adapt the editable templates. Every exercise has a paper route, so an AI account is never the price of participation."
   wide
 >
+  <section class="info-band" aria-labelledby="whole-kit">
+    <div>
+      <h2 id="whole-kit">One download. The whole reading kit.</h2>
+      <p>
+        Save the ZIP, extract it completely, and open <strong>bridge-offline/index.html</strong>
+        in your browser. All lessons, blueprints, guides, slides, and handouts are included. No
+        installation, account, internet connection, or local server is needed to read them. External
+        sources are marked “online.” On phones, use a file manager that can open local HTML; the
+        PDFs remain an alternative if your browser restricts local files.
+      </p>
+      <p class="small muted">
+        This is a pilot reading copy. Human editorial review and community validation remain
+        pending. Select prompt text to copy it, and use the browser’s Print command.
+      </p>
+    </div>
+    <div>
+      <a class="button" href={withBase('/downloads/bridge-offline-kit.zip')} download>
+        Download the full offline kit <Icon name="download" size={18} />
+      </a>
+      <p class="small">
+        <a href={withBase('/downloads/bridge-offline-kit.zip.sha256')} download>
+          SHA-256 checksum
+        </a>
+      </p>
+    </div>
+  </section>
   <div class="download-list">
     {downloads.map((item) => (
       <section class="download-card">
@@ -91,9 +117,10 @@ const downloads = [
     <h2>Can your community host a full copy?</h2>
     <p>
       Yes. <a href={SITE.repository}>Download or fork the source repository</a>, follow the setup
-      guide, and serve the generated static files. No central Bridge account is required. To read a
-      saved website, use a local static server so directory links behave as they do online; simply
-      double-clicking a page can break navigation.
+      guide, and serve the generated static files. No central Bridge account is required. For
+      private offline reading, use the ZIP above: its navigation is adapted for opening files
+      directly. Use the normal web build when publishing your own site, and update its domain,
+      attribution, and privacy notice.
     </p>
     <h2>What should stay with an adaptation?</h2>
     <p>

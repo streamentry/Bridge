@@ -1,6 +1,6 @@
 {
   "name": "bridge-community",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Open AI lessons, practical tool blueprints, and a local community playbook.",
@@ -11,13 +11,14 @@
   "scripts": {
     "dev": "astro dev --host 0.0.0.0",
     "check": "astro check",
-    "build": "node scripts/audit-content.mjs && astro build && node scripts/audit-seo.mjs",
+    "build": "node scripts/audit-content.mjs && astro build && npm run package:offline && node scripts/audit-seo.mjs",
     "preview": "astro preview --host 0.0.0.0",
     "audit:seo": "node scripts/audit-seo.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser-smoke.mjs",
     "verify": "npm run check && npm test && npm run build",
-    "audit:content": "node scripts/audit-content.mjs"
+    "audit:content": "node scripts/audit-content.mjs",
+    "package:offline": "node scripts/offline-export.mjs && node scripts/package-offline.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "5.0.6",
@@ -30,6 +31,7 @@
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.0",
     "cheerio": "1.2.0",
+    "fflate": "0.8.4",
     "prettier": "3.10.2",
     "prettier-plugin-astro": "1.1.2",
     "typescript": "6.0.3",
