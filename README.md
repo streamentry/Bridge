@@ -4,11 +4,11 @@
 
 No learner accounts. No application analytics. No hosted prompts or personal records. All essential content is static HTML and works without JavaScript.
 
-![Bridge's desktop homepage, showing a practical fictional example and the three ways to begin.](docs/screenshots/home-hero.png)
+![Bridge’s homepage with icon navigation, a short introduction, and a fictional invitation example.](docs/screenshots/v0.1.2/home-hero.png)
 
 ## Project status
 
-The **v0.1.1 implementation candidate** contains the software and editorial scope from the [original project brief](PROJECT_BRIEF.md), a full offline reading kit, and recorded prompt checks. It is ready for review and local trials; it is **not yet a human-reviewed, field-validated public launch**.
+The **v0.1.2 implementation candidate** contains the software and editorial scope from the [original project brief](PROJECT_BRIEF.md), a full offline reading kit, recorded prompt checks, and a more visual interface with shorter labels. It is ready for review and local trials; it is **not yet a human-reviewed, field-validated public launch**.
 
 | Deliverable | Status |
 | --- | --- |
@@ -23,13 +23,13 @@ The **v0.1.1 implementation candidate** contains the software and editorial scop
 | Human editorial review and two local pilots | Pending; never inferred from passing tests |
 | Production hosting and deployed-host verification | Pending; publishing workflow is manual |
 
-Read [the latest technical verification](docs/VERIFICATION-0.1.1.md), [initial verification](docs/VERIFICATION.md), [launch validation record](docs/VALIDATION.md), [recorded model checks](docs/MODEL_CHECKS.md), and [AI-assisted editorial review](docs/EDITORIAL_REVIEW.md) for the evidence and remaining work. The brief's six-month adoption and completion targets are goals, not reported results.
+Read [the latest technical verification](docs/VERIFICATION-0.1.2.md), [initial verification](docs/VERIFICATION.md), [launch validation record](docs/VALIDATION.md), [recorded model checks](docs/MODEL_CHECKS.md), and [AI-assisted editorial review](docs/EDITORIAL_REVIEW.md) for the evidence and remaining work. The brief's six-month adoption and completion targets are goals, not reported results.
 
 ## Use the complete kit without installing anything
 
-Download the [v0.1.1 offline pilot kit](releases/bridge-offline-kit-v0.1.1.zip), extract the entire ZIP, and open **`bridge-offline/index.html`** in a browser. Keep the complete folder together when sharing it. All lessons, blueprints, community guides, workshop slides, editable templates, PDFs, and recorded model checks are included. External sources are marked online and still need internet.
+Download the [v0.1.2 offline pilot kit](releases/bridge-offline-kit-v0.1.2.zip), extract the entire ZIP, and open **`bridge-offline/index.html`** in a browser. Keep the complete folder together when sharing it. All lessons, blueprints, community guides, workshop slides, editable templates, PDFs, and recorded model checks are included. External sources are marked online and still need internet.
 
-No Node installation, local server, JavaScript, model account, or internet connection is needed to read the extracted kit. Select prompt text to copy it; use the browser's Print command. Some mobile file viewers restrict local HTML navigation; the PDFs and Markdown files provide an alternative. The kit preserves pending human-review labels and does not establish that a local pilot happened. See [offline instructions and integrity checks](docs/OFFLINE.md) and the [archive checksum](releases/bridge-offline-kit-v0.1.1.zip.sha256).
+No Node installation, local server, JavaScript, model account, or internet connection is needed to read the extracted kit. Select prompt text to copy it; use the browser's Print command. Some mobile file viewers restrict local HTML navigation; the PDFs and Markdown files provide an alternative. The kit preserves pending human-review labels and does not establish that a local pilot happened. See [offline instructions and integrity checks](docs/OFFLINE.md) and the [archive checksum](releases/bridge-offline-kit-v0.1.2.zip.sha256).
 
 ## Run locally
 

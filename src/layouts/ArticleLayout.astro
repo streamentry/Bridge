@@ -38,9 +38,14 @@ const crumbs = [
   <div class="container">
     <Breadcrumbs items={crumbs} />
     <header class="page-heading article-heading">
-      <p class="eyebrow">{eyebrow}</p>
+      <p class="eyebrow icon-label">
+        <Icon
+          name={collection === 'learn' ? 'book' : collection === 'tools' ? 'tools' : 'people'}
+          size={18}
+        />
+        {eyebrow}
+      </p>
       <h1>{entry.data.title}</h1>
-      <p class="lead">{entry.data.description}</p>
       <LastVerified
         date={entry.data.lastVerified}
         author={entry.data.author}
@@ -51,21 +56,41 @@ const crumbs = [
       <div class="article-tools">
         <button class="js-only" data-print type="button">
           <Icon name="print" size={15} />
-          Print this guide
+          Print
         </button>
         <a href={withBase(`/content/${collection}/${entry.id}.md`)} download>
           <Icon name="download" size={15} />
-          Get Markdown
+          Save Markdown
         </a>
       </div>
     </header>
     <div class="reading-layout">
       <article class="reading-main">
+        <details class="disclosure mobile-sections">
+          <summary>
+            <span class="icon-label">
+              <Icon name="list" size={20} /> Sections
+            </span>
+          </summary>
+          <nav class="disclosure-body" aria-label="Article sections">
+            <ul class="toc-list">
+              {headings
+                .filter((heading) => heading.depth === 2)
+                .map((heading) => (
+                  <li>
+                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+            </ul>
+          </nav>
+        </details>
         <slot />
       </article>
       <aside class="reading-sidebar">
         <nav class="toc-nav" aria-label="On this page">
-          <h2>On this page</h2>
+          <h2 class="icon-label">
+            <Icon name="list" size={18} /> Sections
+          </h2>
           <ul class="toc-list">
             {headings
               .filter((heading) => heading.depth === 2)

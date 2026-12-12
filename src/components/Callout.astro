@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 interface Props {
   title?: string;
   kind?: 'note' | 'warning' | 'privacy';
@@ -6,7 +7,12 @@ interface Props {
 const { title, kind = 'note' } = Astro.props;
 ---
 
-<aside class:list={['callout', `callout-${kind}`]}>
-  {title && <p class="callout-title">{title}</p>}
+<aside class:list={['callout', `callout-${kind}`]} aria-label={title}>
+  {title && (
+    <p class="callout-title icon-label">
+      <Icon name={kind === 'privacy' ? 'shield' : 'info'} size={19} />
+      {title}
+    </p>
+  )}
   <slot />
 </aside>

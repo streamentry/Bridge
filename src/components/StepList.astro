@@ -1,6 +1,7 @@
 ---
+import Icon from './Icon.astro';
 interface Props {
-  steps: { name: string; text: string }[];
+  steps: { name: string; text: string; icon?: string }[];
 }
 const { steps } = Astro.props;
 ---
@@ -12,7 +13,10 @@ const { steps } = Astro.props;
         {String(index + 1).padStart(2, '0')}
       </span>
       <div>
-        <h3>{step.name}</h3>
+        <h3 class="icon-label">
+          {step.icon && <Icon name={step.icon} size={20} />}
+          {step.name}
+        </h3>
         <p>{step.text}</p>
       </div>
     </li>

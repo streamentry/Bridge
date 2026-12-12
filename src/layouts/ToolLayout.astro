@@ -4,6 +4,7 @@ import type { CollectionEntry } from 'astro:content';
 import ArticleLayout from './ArticleLayout.astro';
 import StepList from '../components/StepList.astro';
 import Callout from '../components/Callout.astro';
+import Icon from '../components/Icon.astro';
 import { withBase } from '../lib/site';
 import { howTo } from '../lib/schema';
 interface Props {
@@ -17,14 +18,16 @@ const data = entry.data;
 <ArticleLayout
   {entry}
   collection="tools"
-  label="Build"
-  eyebrow={`Tool blueprint · ${data.duration}-minute practice · No API needed`}
+  label="Tools"
+  eyebrow={`Prompt blueprint · ${data.duration} min practice`}
   {headings}
   schema={[howTo(data.title, data.description, `/build/${entry.id}/`, data.steps, data.duration)]}
 >
   <div class="tool-facts">
     <div>
-      <h2>What you start with</h2>
+      <h2 class="icon-label">
+        <Icon name="document" size={20} /> Bring
+      </h2>
       <ul>
         {data.inputs.map((input) => (
           <li>{input}</li>
@@ -32,7 +35,9 @@ const data = entry.data;
       </ul>
     </div>
     <div>
-      <h2>What you make</h2>
+      <h2 class="icon-label">
+        <Icon name="check" size={20} /> Make
+      </h2>
       <ul>
         {data.outputs.map((output) => (
           <li>{output}</li>
@@ -41,26 +46,33 @@ const data = entry.data;
     </div>
   </div>
   <Callout kind="privacy" title={`Privacy risk: ${data.privacyRisk}`}>
-    <p>
-      Practice with the fictional examples first. {data.modelTested}. A person checks each result
-      before it is used.
-    </p>
+    <p>Use the fictional examples. A person checks every result before use.</p>
+    <details class="disclosure prompt-checks">
+      <summary>Prompt checks · synthetic only</summary>
+      <div class="disclosure-body">
+        <p>{data.modelTested}.</p>
+        <a href={withBase('/model-checks/')}>Results and limits</a>
+      </div>
+    </details>
   </Callout>
   <div class="prose">
     <slot />
   </div>
   <section class="spaced" aria-label="Workflow recap">
-    <h2>Keep these steps beside you</h2>
+    <h2 class="icon-label">
+      <Icon name="list" size={24} /> Step recap
+    </h2>
     <StepList steps={data.steps} />
   </section>
-  <div slot="sidebar" class="callout">
-    <p class="callout-title">A recipe you own</p>
-    <p>
-      Copy the prompt, adapt the checklist, and keep your work locally. Bridge receives none of your
-      input.
-    </p>
-    <p>
-      <a href={withBase('/playbook/adapt-a-tool/')}>Adapt this blueprint →</a>
-    </p>
-  </div>
+  <nav slot="sidebar" class="resource-links" aria-label="Tool resources">
+    <a class="icon-label" href={withBase('/playbook/adapt-a-tool/')}>
+      <Icon name="pencil" size={18} /> Adapt this tool
+    </a>
+    <a class="icon-label" href={withBase('/downloads/')}>
+      <Icon name="download" size={18} /> Offline kit
+    </a>
+    <a class="icon-label" href={withBase('/model-checks/')}>
+      <Icon name="list" size={18} /> Prompt checks
+    </a>
+  </nav>
 </ArticleLayout>

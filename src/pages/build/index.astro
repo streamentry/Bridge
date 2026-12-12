@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ToolCard from '../../components/ToolCard.astro';
 import Callout from '../../components/Callout.astro';
+import Icon from '../../components/Icon.astro';
 import { withBase } from '../../lib/site';
 import { breadcrumb, webPage } from '../../lib/schema';
 const title = 'Useful AI tool blueprints for community work';
@@ -12,7 +13,7 @@ const description =
 const path = '/build/';
 const crumbs = [
   { name: 'Home', path: '/' },
-  { name: 'Build', path },
+  { name: 'Tools', path },
 ];
 const order = ['intake-summarizer', 'plain-language-translator', 'follow-up-drafter'];
 const tools = (await getCollection('tools', ({ data }) => !data.draft)).sort(
@@ -29,16 +30,26 @@ const tools = (await getCollection('tools', ({ data }) => !data.draft)).sort(
   <div class="container">
     <Breadcrumbs items={crumbs} />
     <header class="page-heading">
-      <p class="eyebrow">Build · Three starting points</p>
-      <h1>
-        Less busywork.
-        <br />
-        More room for people.
-      </h1>
-      <p class="lead">
-        These blueprints turn a small task into a repeatable workflow. Take the prompt, adapt the
-        example, and keep a person in charge of the result.
+      <p class="eyebrow icon-label">
+        <Icon name="tools" size={18} />
+        Tools
       </p>
+      <h1>Choose a tool.</h1>
+      <p class="lead">Prompt templates for a chatbot or paper.</p>
+      <ul class="quick-facts">
+        <li>
+          <Icon name="copy" size={17} />
+          Copy a template
+        </li>
+        <li>
+          <Icon name="pencil" size={17} />
+          Adapt the example
+        </li>
+        <li>
+          <Icon name="check" size={17} />
+          Check every result
+        </li>
+      </ul>
     </header>
     <div class="page-section">
       <h2 class="sr-only">Choose a tool blueprint</h2>
@@ -47,22 +58,35 @@ const tools = (await getCollection('tools', ({ data }) => !data.draft)).sort(
           <ToolCard {entry} {index} />
         ))}
       </div>
-      <Callout kind="privacy" title="Start with the fictional examples">
+      <Callout kind="privacy" title="Use fictional data">
         <p>
-          These are recipes, not hosted AI tools. Bridge receives no prompts or records. You can use
-          an approved chatbot or complete the same workflow on paper. Read the{' '}
-          <a href={withBase('/model-checks/')}>recorded synthetic prompt checks</a> and their limits
-          before adapting a workflow. Vietnamese translation has a small synthetic check; fluent
-          human review and compatibility with your chosen tool remain pending.
+          Bridge runs no AI and receives no input. Human review and compatibility with your chosen
+          chatbot remain pending.
         </p>
       </Callout>
+      <details class="disclosure">
+        <summary>
+          <span class="icon-label">
+            <Icon name="info" size={18} />
+            Checks & limits
+          </span>
+        </summary>
+        <div class="disclosure-body">
+          <p>
+            <a href={withBase('/model-checks/')}>Recorded prompt checks</a> use synthetic cases.
+            Vietnamese translation has a small synthetic check; fluent human review is still
+            pending. Read the results and limits before adapting a workflow. Use an approved chatbot
+            or follow the same steps on paper.
+          </p>
+        </div>
+      </details>
       <div class="info-band">
         <p>
-          <strong>Have a different task in mind?</strong> Start with the smallest task where you can
-          check every fact and recover easily from a mistake.
+          <strong>Another task?</strong> Start small and make every fact checkable.
         </p>
         <a class="text-link" href={withBase('/playbook/adapt-a-tool/')}>
-          Adapt a blueprint →
+          <Icon name="pencil" size={18} />
+          Adapt a tool
         </a>
       </div>
     </div>

@@ -1,0 +1,52 @@
+{
+  "site": "https://streamentry.github.io/Bridge/",
+  "htmlPagesWithoutJavaScript": 33,
+  "accessibilityPages": 14,
+  "accessibilityViolations": [],
+  "viewportChecks": 27,
+  "externalRequests": [],
+  "failedResources": [],
+  "errors": [],
+  "screenshots": [
+    "screenshots/v0.1.2/offline-kit-mobile.png",
+    "screenshots/v0.1.2/home-desktop.png",
+    "screenshots/v0.1.2/home-hero.png",
+    "screenshots/v0.1.2/home-mobile.png",
+    "screenshots/v0.1.2/lesson-desktop.png",
+    "screenshots/v0.1.2/start-here-mobile.png",
+    "screenshots/v0.1.2/tools-desktop.png",
+    "screenshots/v0.1.2/lesson-sections-mobile.png"
+  ],
+  "offlinePagesWithoutJavaScript": 33,
+  "offlineExternalRequests": [],
+  "offlineFailedResources": [],
+  "articleNavigationChecks": [
+    {
+      "mode": "web without JavaScript",
+      "keyboardToggle": true,
+      "sectionAnchor": true,
+      "reviewStatusVisibleWhileClosed": true
+    },
+    {
+      "mode": "extracted kit without JavaScript or network",
+      "keyboardToggle": true,
+      "sectionAnchor": true,
+      "reviewStatusVisibleWhileClosed": true
+    }
+  ],
+  "disclosurePrintChecks": [
+    {
+      "mode": "web without JavaScript",
+      "closedContentPrints": true,
+      "screenStatePreserved": true,
+      "keyboardOpensAnswer": true
+    },
+    {
+      "mode": "extracted kit without JavaScript or network",
+      "closedContentPrints": true,
+      "screenStatePreserved": true,
+      "keyboardOpensAnswer": true
+    }
+  ],
+  "browserVersion": "158.0.8127.0"
+}
