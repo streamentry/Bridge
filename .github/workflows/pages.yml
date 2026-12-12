@@ -1,15 +1,9 @@
 name: Publish Bridge to GitHub Pages
 
-# Publication is deliberate while editorial review and local pilots are pending.
-# Ordinary pushes and pull requests run ci.yml and do not publish the site.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      review_completed:
-        description: Human editorial review and the launch checklist are complete
-        required: true
-        default: false
-        type: boolean
 
 permissions:
   contents: read
@@ -20,21 +14,13 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'streamentry/Bridge' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       pages: read
     steps:
-      - name: Require the recorded editorial release check
-        env:
-          REVIEW_COMPLETED: ${{ inputs.review_completed }}
-        run: |
-          if [ "$REVIEW_COMPLETED" != "true" ]; then
-            echo 'Complete docs/VALIDATION.md before publishing a release.'
-            exit 1
-          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
