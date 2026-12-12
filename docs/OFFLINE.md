@@ -4,7 +4,7 @@ The offline kit makes the teaching site portable to a workshop computer with a b
 
 ## For a workshop host
 
-1. Download the [v0.1.1 pilot snapshot](../releases/bridge-offline-kit-v0.1.1.zip) or the website's `bridge-offline-kit.zip` before the session.
+1. Download the newest pilot snapshot from the [versioned offline kits](../releases/README.md) (newest first), or the website's `bridge-offline-kit.zip`, before the session.
 2. Extract the entire archive. Do not open a page inside an archive preview.
 3. Open `index.html` inside the extracted `bridge-offline` folder in a web browser.
 4. Follow the saved navigation to the curriculum, blueprints, community guides, slides, and downloads. Keep the complete folder together when copying it to another device.
