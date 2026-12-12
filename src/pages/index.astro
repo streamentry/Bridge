@@ -1,0 +1,191 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, withBase } from '../lib/site';
+import { byOrder } from '../lib/content';
+const lessons = (await getCollection('learn', ({ data }) => !data.draft)).sort(byOrder);
+const paths = [
+  {
+    title: 'Learn a little.',
+    text: 'Small lessons for real life. Get comfortable with AI, ask better questions, and know when to check the answer.',
+    detail: '12 lessons · 20 minutes or less',
+    icon: 'book',
+    href: '/learn/',
+  },
+  {
+    title: 'Make it useful.',
+    text: 'Turn the work you already do into a simple, repeatable workflow. Start with a blueprint and make it yours.',
+    detail: '3 blueprints · No code needed',
+    icon: 'tools',
+    href: '/build/',
+  },
+  {
+    title: 'Pass it on.',
+    text: 'Bring a few people together. Share what works, learn from each other, and grow something in your community.',
+    detail: 'A playbook · Built for local groups',
+    icon: 'community',
+    href: '/playbook/',
+  },
+];
+---
+
+<BaseLayout title={SITE.title} description={SITE.description} path="/">
+  <section class="container hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="tag">
+        <span class="tag-dot" aria-hidden="true"></span>Open knowledge. Local possibility.
+      </p>
+      <h1 id="hero-title">
+        A little know-how.
+        <br />A lot more
+        <br />
+        <em>possible.</em>
+      </h1>
+      <p class="lead">
+        Practical AI skills for the work that matters to you. Free lessons, useful tools, and a way
+        to bring your community along.
+      </p>
+      <div class="hero-actions">
+        <a class="button" href={withBase('/start-here/')}>
+          Find your first small win <Icon size={19} />
+        </a>
+        <a class="text-link" href={withBase('/learn/')}>
+          Explore the lessons <Icon size={17} />
+        </a>
+      </div>
+      <p class="hero-note">
+        <Icon name="check" size={14} />
+        No account. No tracking. Start where you are.
+      </p>
+    </div>
+    <div class="hero-art">
+      <span class="hero-sun">
+        <Icon name="sun" size={49} />
+      </span>
+      <div class="example-card">
+        <div class="example-label">
+          <span class="eyebrow">Your first small win</span>
+          <Icon name="tools" size={20} />
+        </div>
+        <h2>
+          A messy note.
+          <br />A clear next step.
+        </h2>
+        <div class="example-input">
+          <strong>The fictional note</strong>“Workshop Sat, 10 am–noon. Bring a notebook. Room not
+          confirmed yet. Everyone welcome.”
+        </div>
+        <div class="example-output">
+          <strong>An illustrative draft</strong>Everyone is welcome at our workshop on Saturday, 10
+          am–noon. Bring a notebook. The room has not been confirmed yet.
+        </div>
+        <div class="example-footer">
+          <span>Keep the facts. Keep the uncertainty.</span>
+          <Icon name="check" size={16} />
+        </div>
+      </div>
+      <div class="little-note">
+        Small steps.
+        <br />
+        Shared forward.
+      </div>
+    </div>
+  </section>
+  <div class="values-strip">
+    <div class="container values-inner">
+      <p>
+        <Icon name="book" size={16} />
+        Free to learn
+      </p>
+      <p>
+        <Icon name="tools" size={16} />
+        Open to adapt
+      </p>
+      <p>
+        <Icon name="community" size={16} />
+        Owned by your community
+      </p>
+      <p>
+        <Icon name="check" size={16} />
+        Works without a login
+      </p>
+    </div>
+  </div>
+  <section class="container section" aria-labelledby="paths-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">One bridge. Three ways forward.</p>
+        <h2 id="paths-title">Start with what you need.</h2>
+      </div>
+      <p>
+        You don’t need to be technical.
+        <br />
+        You just need somewhere to begin.
+      </p>
+    </div>
+    <div class="paths-grid">
+      {paths.map((path, index) => (
+        <a class="path-card" href={withBase(path.href)}>
+          <div class="card-top">
+            <span class="card-icon">
+              <Icon name={path.icon} size={32} />
+            </span>
+            <span class="card-number">0{index + 1}</span>
+          </div>
+          <h3>{path.title}</h3>
+          <p>{path.text}</p>
+          <div class="card-bottom">
+            <span>{path.detail}</span>
+            <Icon size={20} />
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="container section first-steps" aria-labelledby="first-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">A good place to begin</p>
+        <h2 id="first-title">Three lessons. A little more confidence.</h2>
+      </div>
+      <a class="text-link" href={withBase('/learn/')}>
+        See all 12 lessons <Icon size={19} />
+      </a>
+    </div>
+    <div>
+      {lessons.slice(0, 3).map((lesson) => (
+        <a class="lesson-preview" href={withBase(`/learn/${lesson.id}/`)}>
+          <span class="lesson-number">{String(lesson.data.order).padStart(2, '0')}</span>
+          <div>
+            <h3>{lesson.data.title}</h3>
+            <p>{lesson.data.objectives[0]}</p>
+          </div>
+          <span class="duration">
+            {lesson.data.duration} min
+            <Icon size={19} />
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="container community-banner" aria-labelledby="community-title">
+    <div>
+      <p class="eyebrow">Better, together</p>
+      <h2 id="community-title">
+        Knowledge grows
+        <br />
+        when you pass it on.
+      </h2>
+      <p>
+        A library table. A classroom. A few neighbors. You already have the beginning of a Bridge.
+      </p>
+    </div>
+    <div class="banner-actions">
+      <a class="button button-light" href={withBase('/playbook/run-a-session/')}>
+        Bring a group together <Icon size={18} />
+      </a>
+      <p>Everything you need for your first session.</p>
+    </div>
+  </section>
+</BaseLayout>

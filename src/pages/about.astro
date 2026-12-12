@@ -1,0 +1,142 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { SITE, withBase } from '../lib/site';
+import { webPage } from '../lib/schema';
+const title = 'About Bridge and how its content is checked';
+const description =
+  'Bridge publishes open AI lessons and tool recipes for local communities. Read the project principles, editorial status, licenses, and correction policy.';
+---
+
+<PageLayout
+  {title}
+  {description}
+  path="/about/"
+  eyebrow="About Bridge"
+  heading="Useful knowledge should travel."
+  lead="Bridge helps people use AI for small, practical tasks and share what they learn locally. Take a lesson, adapt a blueprint, or gather a few people. You don’t need our permission to begin."
+  schema={[webPage(title, description, '/about/', 'AboutPage')]}
+>
+  <div class="prose">
+    <h2>Who is Bridge for?</h2>
+    <p>
+      Teachers, librarians, community organizers, volunteers, local business owners, and anyone
+      helping other people learn. The common starting point is a real task and limited time, money,
+      or technical support.
+    </p>
+    <p>
+      For example, a library group can use the{' '}
+      <a href={withBase('/learn/writing-in-plain-language/')}>plain-language exercise</a> to improve
+      a fictional notice, compare drafts, and carry the checklist into its own work.
+    </p>
+    <h2>What is the project today?</h2>
+    <p>
+      This is the v0.1 implementation candidate: 12 lessons, three tool blueprints, and six playbook
+      guides. Bridge is a set of public documents and static pages. It does not host a chatbot,
+      collect learner profiles, or make decisions about people.
+    </p>
+    <p>
+      The project is maintained in the <a href={SITE.repository}>streamentry/Bridge repository</a>.
+      “Bridge contributors” is the collective editorial byline, not a claim that an incorporated
+      organization or professional review board exists. No local deployments or pilot results are
+      claimed.
+    </p>
+    <h2 id="how-is-the-content-checked">How is the content checked?</h2>
+    <p>
+      Content in this candidate was drafted and checked with AI assistance. Each substantive guide
+      shows its verification date, version, and review status.{' '}
+      <strong>
+        “Last verified” records an editorial and source check. It does not by itself establish model
+        reliability, professional approval, or a completed community pilot.
+      </strong>
+    </p>
+    <p>
+      The original project brief requires a human other than the author to read each page before
+      public launch. That work is still pending. A named reviewer and a linked review record must be
+      added before a guide can be marked human-reviewed.
+    </p>
+    <ul>
+      <li>
+        Examples use fictional data. Illustrative reference answers are distinguished from observed
+        model results.
+      </li>
+      <li>
+        Tool recipes include failure cases and acceptance criteria.{' '}
+        <a href={withBase('/model-checks/')}>Recorded workspace-agent checks</a> preserve the
+        prompts, outputs, and an initial failure. Other models and bilingual translation remain
+        untested.
+      </li>
+      <li>
+        Build checks validate metadata, routes, exports, content relationships, and internal links.
+      </li>
+      <li>
+        Two local pilots are still needed to test whether people can use the material without the
+        authors’ help.
+      </li>
+    </ul>
+    <p>
+      We do not replace those missing observations with a high automated score. See the{' '}
+      <a href={withBase('/playbook/run-a-pilot/')}>pilot protocol</a> for what to measure.
+    </p>
+    <h2>What principles guide the work?</h2>
+    <ul>
+      <li>
+        <strong>Local ownership:</strong> keep a copy, adapt it, and make decisions locally.
+      </li>
+      <li>
+        <strong>Practical usefulness:</strong> teach a task people can try and a result they can
+        check.
+      </li>
+      <li>
+        <strong>Privacy:</strong> avoid collecting information the task does not need.
+      </li>
+      <li>
+        <strong>Honest limits:</strong> preserve uncertainty, show sources, and stop when an error
+        could harm someone.
+      </li>
+      <li>
+        <strong>Access:</strong> make the content readable on a phone, without JavaScript or an
+        account, with paper routes for exercises.
+      </li>
+    </ul>
+    <h2>How do you report a mistake?</h2>
+    <p>
+      <a href={`${SITE.repository}/issues/new?template=correction.yml`}>
+        Open a correction on GitHub
+      </a>{' '}
+      with the page address, the specific sentence or broken step, and a reliable source or
+      reproducible example. GitHub requires its own account. Do not include personal records,
+      prompts containing sensitive information, or someone else’s identity.
+    </p>
+    <p>
+      Maintainers should verify the report, correct the source, update the verification date and{' '}
+      <a href={withBase('/changelog/')}>changelog</a>, then rebuild. A change to a safety boundary
+      requires a new human editorial review. If you cannot use GitHub, give the correction to your
+      local facilitator, who can choose to submit it with your permission.
+    </p>
+    <h2>Can you copy and adapt Bridge?</h2>
+    <p>
+      Yes. Original lesson text, templates, and visual assets are offered under{' '}
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>: give credit,
+      identify your changes, and share adaptations under the same license. The site code is{' '}
+      <a href={`${SITE.repository}/blob/main/LICENSE`}>MIT licensed</a>. Third-party materials
+      remain under their own terms; linked sources are not relicensed by Bridge.
+    </p>
+    <p>
+      Example attribution: “Adapted from Bridge contributors, ‘Writing in plain language,’ version
+      0.1.0, CC BY-SA 4.0. Changed the fictional example for our local workshop.” Add links to the
+      source and license when your format allows.
+    </p>
+    <h2>What does success look like?</h2>
+    <p>
+      A person can finish a useful, checked task. A facilitator can run a welcoming session. Another
+      community can adapt the material without depending on us. The brief’s six-month targets are
+      goals, not measured outcomes. Record consented, aggregate observations in a{' '}
+      <a href={withBase('/playbook/case-study-template/')}>case study</a>; never invent testimonials
+      or deployments.
+    </p>
+  </div>
+  <p class="small muted spaced">
+    By Bridge contributors · Last verified <time datetime="2026-12-12">12 December 2026</time> ·
+    Human editorial review pending.
+  </p>
+</PageLayout>

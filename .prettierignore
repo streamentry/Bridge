@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+package-lock.json
+public/downloads/
+src/content/
+docs/model-evals/
+PROJECT_BRIEF.md
+test-results/

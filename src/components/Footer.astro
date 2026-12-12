@@ -1,0 +1,52 @@
+---
+import { SITE, withBase } from '../lib/site';
+import Icon from './Icon.astro';
+---
+
+<footer class="site-footer">
+  <div class="container footer-top">
+    <div>
+      <a class="wordmark" href={withBase('/')} aria-label="Bridge home">
+        <span class="brand-mark">
+          <Icon name="community" size={29} />
+        </span>
+        Bridge<span class="brand-dot">.</span>
+      </a>
+      <p>
+        Useful knowledge belongs
+        <br />
+        in everyone's hands.
+      </p>
+    </div>
+    <div class="footer-links">
+      <h2>Find your next step</h2>
+      <a href={withBase('/learn/')}>Learn a skill</a>
+      <a href={withBase('/build/')}>Build a useful tool</a>
+      <a href={withBase('/playbook/')}>Bring people together</a>
+    </div>
+    <div class="footer-links">
+      <h2>Make it your own</h2>
+      <a href={withBase('/downloads/')}>Offline & printable kit</a>
+      <a href={SITE.repository}>
+        Source on GitHub <Icon name="external" size={13} />
+      </a>
+      <a href={withBase('/rss.xml')}>Updates via RSS</a>
+    </div>
+    <div class="footer-links">
+      <h2>Built on trust</h2>
+      <a href={withBase('/about/')}>About & editorial policy</a>
+      <a href={withBase('/privacy/')}>Privacy</a>
+      <a href={withBase('/model-checks/')}>Recorded prompt checks</a>
+      <a href={`${SITE.repository}/issues/new?template=correction.yml`}>
+        Suggest a correction <Icon name="external" size={13} />
+      </a>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p>Free to use. Open to adapt. Made to pass on.</p>
+    <p>
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">Content CC BY-SA 4.0</a> ·{' '}
+      <a href={`${SITE.repository}/blob/main/LICENSE`}>Code MIT</a>
+    </p>
+  </div>
+</footer>

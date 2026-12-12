@@ -1,0 +1,89 @@
+---
+import SEO from '../components/SEO.astro';
+import Schema from '../components/Schema.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SkipLink from '../components/SkipLink.astro';
+import { withBase } from '../lib/site';
+import { webPage, type Schema as SchemaType } from '../lib/schema';
+import '../styles/global.css';
+import '../styles/prose.css';
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  schema?: SchemaType[];
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  published?: string;
+  modified?: string;
+  mainClass?: string;
+}
+const {
+  title,
+  description,
+  path,
+  schema = [],
+  noindex = false,
+  type = 'website',
+  published,
+  modified,
+  mainClass,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <SEO {title} {description} {path} {noindex} {type} {published} {modified} />
+    <Schema schema={[webPage(title, description, path), ...schema]} />
+    <slot name="head" />
+  </head>
+  <body>
+    <SkipLink />
+    <Header />
+    <main id="main" tabindex="-1" class={mainClass}>
+      <slot />
+    </main>
+    <Footer />
+    <div id="copy-status" class="sr-only" role="status" aria-live="polite"></div>
+  </body>
+</html>
+<script>
+  document.documentElement.dataset.enhanced = 'true';
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-print]')
+    .forEach((button) => button.addEventListener('click', () => window.print()));
+  document.querySelectorAll<HTMLPreElement>('.prose pre, .prompt-block pre').forEach((pre) => {
+    const code = pre.querySelector('code');
+    if (!code) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-button';
+    button.textContent = 'Copy text';
+    button.setAttribute('aria-label', 'Copy this example text');
+    pre.parentElement?.insertBefore(button, pre);
+    button.addEventListener('click', async () => {
+      const status = document.getElementById('copy-status');
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        button.textContent = 'Copied';
+        if (status) status.textContent = 'Example text copied. Check and adapt it before use.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        if (status) status.textContent = 'Text selected. Use your device’s copy command.';
+        button.textContent = 'Text selected';
+      }
+      setTimeout(() => {
+        button.textContent = 'Copy text';
+      }, 2500);
+    });
+  });
+</script>

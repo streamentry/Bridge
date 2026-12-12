@@ -1,0 +1,19 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import PlaybookLayout from '../../layouts/PlaybookLayout.astro';
+import { byOrder } from '../../lib/content';
+export async function getStaticPaths() {
+  const guides = (await getCollection('playbook', ({ data }) => !data.draft)).sort(byOrder);
+  return guides.map((entry) => ({ params: { slug: entry.id }, props: { entry, guides } }));
+}
+interface Props {
+  entry: CollectionEntry<'playbook'>;
+  guides: CollectionEntry<'playbook'>[];
+}
+const { entry, guides } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<PlaybookLayout {entry} {guides} {headings}>
+  <Content />
+</PlaybookLayout>

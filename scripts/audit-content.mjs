@@ -1,0 +1,152 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseDocument } from 'yaml';
+
+const COLLECTIONS = ['learn', 'tools', 'playbook'];
+
+function filesIn(directory) {
+  if (!existsSync(directory)) return [];
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    return entry.isDirectory() ? filesIn(path) : /\.mdx?$/.test(entry.name) ? [path] : [];
+  }).sort();
+}
+
+function dateOnly(value) {
+  const text = value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
+  const timestamp = Date.parse(`${text}T00:00:00Z`);
+  if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString().slice(0, 10) !== text) return null;
+  return text;
+}
+
+/** Cross-entry checks complement Astro's per-entry content schemas. */
+export function auditContent({
+  contentDir = 'src/content',
+  today = new Date().toISOString().slice(0, 10),
+  minimums = { learn: 12, tools: 3, playbook: 6 },
+} = {}) {
+  const errors = [];
+  const entries = [];
+  const todayDate = dateOnly(today);
+  if (!todayDate) return { errors: ['Content audit requires a valid current date.'], counts: {} };
+
+  for (const collection of COLLECTIONS) {
+    const base = join(contentDir, collection);
+    for (const file of filesIn(base)) {
+      const path = relative(contentDir, file).split(sep).join('/');
+      const fail = (message) => errors.push(`${path}: ${message}`);
+      const source = readFileSync(file, 'utf8');
+      const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/.exec(source);
+      if (!match) { fail('missing YAML frontmatter'); continue; }
+      const document = parseDocument(match[1], { uniqueKeys: true, prettyErrors: false });
+      if (document.errors.length) { fail(`invalid frontmatter: ${document.errors.map((error) => error.message).join('; ')}`); continue; }
+      const data = document.toJS();
+      if (!data || typeof data !== 'object' || Array.isArray(data)) { fail('frontmatter must be a mapping'); continue; }
+      const id = relative(base, file).split(sep).join('/').replace(/\.mdx?$/, '');
+      const entry = { collection, id, path, data, body: match[2], fail };
+      entries.push(entry);
+
+      for (const [key, min, max] of [['title', 10, 60], ['description', 50, 160]]) {
+        if (typeof data[key] !== 'string' || data[key].trim().length < min || data[key].trim().length > max) fail(`${key} must be ${min}–${max} characters`);
+      }
+      for (const key of ['author', 'translationKey']) {
+        if (typeof data[key] !== 'string' || !data[key].trim()) fail(`missing ${key}`);
+      }
+      if (typeof data.locale !== 'string' || !/^[a-z]{2,3}(?:-[A-Za-z0-9]+)*$/.test(data.locale)) fail('missing or invalid locale');
+      if (typeof data.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(data.version)) fail('version must be a semantic version string');
+      if (data.draft !== undefined && typeof data.draft !== 'boolean') fail('draft must be a boolean');
+      if (!['needs-human-review', 'human-reviewed'].includes(data.reviewStatus)) fail('missing or invalid reviewStatus');
+      if (data.reviewStatus === 'human-reviewed') {
+        if (typeof data.reviewer !== 'string' || !data.reviewer.trim()) fail('human-reviewed content requires a named reviewer');
+        else if (typeof data.author === 'string' && data.reviewer.trim() === data.author.trim()) fail('the reviewer must be someone other than the author');
+        try {
+          const evidence = new URL(data.reviewEvidence);
+          if (!['https:', 'http:'].includes(evidence.protocol)) throw new Error('Invalid review evidence URL');
+        } catch { fail('human-reviewed content requires a reviewEvidence URL to the recorded review'); }
+      }
+      for (const key of ['published', 'lastVerified']) {
+        const date = dateOnly(data[key]);
+        if (!date) fail(`${key} must be a real date in YYYY-MM-DD format`);
+        else if (date > todayDate) fail(`${key} cannot be in the future (${date})`);
+      }
+      if (!entry.body.trim()) fail('body is empty');
+      if (collection === 'learn') {
+        if (!Number.isInteger(data.order) || data.order < 1) fail('lesson order must be a positive integer');
+        if (!Number.isInteger(data.duration) || data.duration < 1 || data.duration > 20) fail('lesson duration must be between 1 and 20 minutes');
+        if (!Array.isArray(data.prerequisites) || data.prerequisites.some((id) => typeof id !== 'string')) fail('prerequisites must be a list of lesson IDs');
+      }
+    }
+  }
+
+  const published = entries.filter((entry) => !entry.data.draft);
+  const counts = Object.fromEntries(COLLECTIONS.map((collection) => [collection, published.filter((entry) => entry.collection === collection && entry.data.locale === 'en').length]));
+  for (const collection of COLLECTIONS) {
+    const minimum = minimums[collection] ?? 0;
+    if (counts[collection] < minimum) errors.push(`${collection}: expected at least ${minimum} published English entries; found ${counts[collection]}`);
+  }
+
+  for (const key of ['title', 'description']) {
+    const seen = new Map();
+    for (const entry of published) {
+      const value = typeof entry.data[key] === 'string' ? `${entry.data.locale}:${entry.data[key].trim().toLowerCase()}` : null;
+      if (!value) continue;
+      if (seen.has(value)) entry.fail(`duplicate ${key} with ${seen.get(value)}`);
+      else seen.set(value, entry.path);
+    }
+  }
+  const entryKeys = new Map();
+  const translationKeys = new Map();
+  for (const entry of entries) {
+    const key = `${entry.collection}:${entry.id}`;
+    if (entryKeys.has(key)) entry.fail(`duplicate content ID with ${entryKeys.get(key)}`);
+    else entryKeys.set(key, entry.path);
+    const translationKey = `${entry.collection}:${entry.data.locale}:${entry.data.translationKey}`;
+    if (translationKeys.has(translationKey)) entry.fail(`duplicate translation key for this locale with ${translationKeys.get(translationKey)}`);
+    else translationKeys.set(translationKey, entry.path);
+  }
+
+  const lessons = published.filter((entry) => entry.collection === 'learn');
+  const lessonsById = new Map(lessons.map((lesson) => [lesson.id, lesson]));
+  const locales = new Set(lessons.map((lesson) => lesson.data.locale));
+  for (const locale of locales) {
+    const localized = lessons.filter((lesson) => lesson.data.locale === locale);
+    const orders = localized.map((lesson) => lesson.data.order).sort((a, b) => a - b);
+    if (orders.some((order, index) => order !== index + 1)) errors.push(`learn (${locale}): published lesson orders must be unique and contiguous from 1; found ${orders.join(', ')}`);
+  }
+  for (const lesson of lessons) {
+    if (!Array.isArray(lesson.data.prerequisites)) continue;
+    for (const id of lesson.data.prerequisites) {
+      const required = lessonsById.get(id);
+      if (!required) lesson.fail(`prerequisite does not name a published lesson: ${id}`);
+      else if (required.data.locale !== lesson.data.locale) lesson.fail(`prerequisite is in a different locale: ${id}`);
+      else if (required.data.order >= lesson.data.order) lesson.fail(`prerequisite must precede this lesson: ${id}`);
+    }
+  }
+  const visiting = new Set();
+  const visited = new Set();
+  function visit(id, chain = []) {
+    if (visiting.has(id)) { errors.push(`Lesson prerequisite cycle: ${[...chain, id].join(' → ')}`); return; }
+    if (visited.has(id)) return;
+    const lesson = lessonsById.get(id);
+    if (!lesson) return;
+    visiting.add(id);
+    if (Array.isArray(lesson.data.prerequisites)) for (const prerequisite of lesson.data.prerequisites) visit(prerequisite, [...chain, id]);
+    visiting.delete(id);
+    visited.add(id);
+  }
+  for (const lesson of lessons) visit(lesson.id);
+
+  return { errors, counts };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const result = auditContent({ contentDir: process.argv[2] || join(project, 'src/content') });
+  if (result.errors.length) {
+    console.error(`Content audit failed with ${result.errors.length} issue(s):`);
+    for (const error of result.errors) console.error(`  - ${error}`);
+    process.exitCode = 1;
+  } else console.log(`Content audit passed: ${result.counts.learn} lessons, ${result.counts.tools} blueprints, ${result.counts.playbook} guides; ordering, prerequisites, dates, and provenance checked.`);
+}

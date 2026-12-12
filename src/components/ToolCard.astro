@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import { withBase } from '../lib/site';
+interface Props {
+  entry: CollectionEntry<'tools'>;
+  index?: number;
+}
+const { entry, index = 0 } = Astro.props;
+---
+
+<a class="tool-card" href={withBase(`/build/${entry.id}/`)}>
+  <div class="card-top">
+    <span class="card-icon">
+      <Icon name={['tools', 'book', 'community'][index % 3]} size={28} />
+    </span>
+    <span class="eyebrow">Blueprint {String(index + 1).padStart(2, '0')}</span>
+  </div>
+  <h3>{entry.data.title}</h3>
+  <p>{entry.data.description}</p>
+  <div class="card-bottom">
+    <span>Copy, adapt, check</span>
+    <Icon size={20} />
+  </div>
+</a>

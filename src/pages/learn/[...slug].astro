@@ -1,0 +1,19 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import LessonLayout from '../../layouts/LessonLayout.astro';
+import { byOrder } from '../../lib/content';
+export async function getStaticPaths() {
+  const lessons = (await getCollection('learn', ({ data }) => !data.draft)).sort(byOrder);
+  return lessons.map((entry) => ({ params: { slug: entry.id }, props: { entry, lessons } }));
+}
+interface Props {
+  entry: CollectionEntry<'learn'>;
+  lessons: CollectionEntry<'learn'>[];
+}
+const { entry, lessons } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<LessonLayout {entry} {lessons} {headings}>
+  <Content />
+</LessonLayout>

@@ -1,0 +1,97 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Icon from '../components/Icon.astro';
+import { withBase } from '../lib/site';
+const title = 'Ten slides for your first Bridge workshop';
+const description =
+  'Present a welcoming 90-minute AI workshop with ten simple slides, a fictional exercise, verification prompts, and facilitator notes. Print or save locally.';
+const slides = [
+  {
+    title: 'One useful task. Everyone included.',
+    text: 'Today we will turn a fictional note into a clear invitation, then check whether its facts survived.',
+    note: '0–10 min: Welcome people. Offer spoken, written, paired, and paper participation. Nobody needs an account.',
+  },
+  {
+    title: 'You choose how to take part.',
+    text: 'Use the fictional example. Do not share personal records. Ask questions, pass on an activity, or work without a chatbot.',
+    note: '10–15 min: Read the consent script in the facilitator kit. Do not photograph participants or screens by default.',
+  },
+  {
+    title: 'Fluent is not the same as correct.',
+    text: 'An AI can help draft or reorganize text. Its answer may add details, omit a condition, or sound more certain than the source.',
+    note: '15–20 min: Ask the group for a small writing task where they can easily check the result. Avoid medical, legal, or eligibility decisions.',
+  },
+  {
+    title: 'Give the task a boundary.',
+    text: 'Say what you need, who it is for, which facts to use, and what the answer must not invent.',
+    note: '20–25 min: Show the prompt in the facilitator kit. Use the source facts as data, not as new instructions.',
+  },
+  {
+    title: 'Here is our fictional note.',
+    text: 'Workshop on Saturday, 10 am–noon. Bring a notebook. The room is not confirmed yet. Everyone is welcome.',
+    note: '25–30 min: Read it aloud. Confirm that there is no calendar date, named venue, fee, or booking link in the source.',
+  },
+  {
+    title: 'Make a short, welcoming invitation.',
+    text: 'Write at most 60 words. Keep every source fact and the uncertainty about the room. Then list what still needs confirmation.',
+    note: '30–45 min: Individuals or pairs use an approved tool, or write on paper. Do not require learners to create accounts.',
+  },
+  {
+    title: 'Point to the source for each claim.',
+    text: 'Check the day and time. Check the notebook request. Keep everyone welcome. Keep the room unconfirmed. Add no unsupported facts.',
+    note: '45–60 min: Swap drafts or compare with the source. Ask: “Which sentence sounds useful but is not actually supported?”',
+  },
+  {
+    title: 'Correct one thing. Name one unknown.',
+    text: 'A draft is a starting point. Fix missing facts and invented details. For a real invitation, confirm the date, room, and communication plan before sending.',
+    note: '60–70 min: Invite participants to describe a change without revealing any personal input. A paper draft can fail in the same ways.',
+  },
+  {
+    title: 'Take a checklist into your own work.',
+    text: 'Choose a small, non-sensitive task. Keep the source. Check every claim. Let a responsible person decide whether the draft can be used.',
+    note: '70–80 min: Each person writes one next action. Discuss when using the manual method would be simpler or safer.',
+  },
+  {
+    title: 'Share what helped. Leave out identities.',
+    text: 'What became easier? What was confusing? What will you try next? Feedback is voluntary, and you can leave without handing anything in.',
+    note: '80–90 min: Collect only consented aggregate feedback. Keep no names or prompts. Agree a deletion date for any local notes.',
+  },
+];
+---
+
+<PageLayout
+  {title}
+  {description}
+  path="/slides/"
+  eyebrow="Workshop companion · 90 minutes"
+  heading="A simple session, together."
+  lead="These ten slides support your first local gathering. Pair them with the facilitator kit, read the notes aloud if useful, and let people choose a paper route."
+  wide
+>
+  <div class="info-band">
+    <p>
+      Use your browser’s Print command to save these slides locally. Each slide starts a new printed
+      page.
+    </p>
+    <button class="button button-small js-only" data-print type="button">
+      Print slides <Icon name="print" size={17} />
+    </button>
+  </div>
+  <div class="slides">
+    {slides.map((slide, index) => (
+      <section class="slide" aria-labelledby={`slide-${index + 1}`}>
+        <h2 id={`slide-${index + 1}`}>{slide.title}</h2>
+        <p>{slide.text}</p>
+        <p class="speaker-note">
+          <strong>Facilitator note:</strong> {slide.note}
+        </p>
+      </section>
+    ))}
+  </div>
+  <p class="small spaced">
+    By Bridge contributors · Last verified <time datetime="2026-12-12">12 December 2026</time> ·
+    AI-assisted draft; human review pending.{' '}
+    <a href={withBase('/playbook/run-a-session/')}>Full session guide</a> ·{' '}
+    <a href={withBase('/changelog/')}>Changelog</a>
+  </p>
+</PageLayout>

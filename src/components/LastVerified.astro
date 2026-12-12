@@ -1,0 +1,28 @@
+---
+import { isoDate, readableDate } from '../lib/content';
+import { withBase } from '../lib/site';
+interface Props {
+  date: Date;
+  author: string;
+  reviewStatus: string;
+  reviewer?: string;
+  version: string;
+}
+const { date, author, reviewStatus, reviewer, version } = Astro.props;
+---
+
+<div class="provenance">
+  <p>
+    By {author} <span aria-hidden="true">·</span> Version {version}
+  </p>
+  <p>
+    Last verified <time datetime={isoDate(date)}>{readableDate(date)}</time>
+  </p>
+  <p class="verification-note">
+    {reviewStatus === 'human-reviewed'
+      ? `Human review: ${reviewer}`
+      : 'AI-assisted editorial check. Human review pending.'}{' '}
+    <a href={withBase('/about/#how-is-the-content-checked')}>What this means</a> ·{' '}
+    <a href={withBase('/changelog/')}>Changelog</a>
+  </p>
+</div>

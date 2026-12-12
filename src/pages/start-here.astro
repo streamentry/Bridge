@@ -1,0 +1,107 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PromptBlock from '../components/PromptBlock.astro';
+import StepList from '../components/StepList.astro';
+import Callout from '../components/Callout.astro';
+import { withBase } from '../lib/site';
+import { howTo } from '../lib/schema';
+const title = 'Your first useful AI exercise in ten minutes';
+const description =
+  'Start with a fictional workshop note, turn it into a clear invitation, and check every fact. Try the exercise with a chatbot or on paper.';
+const steps = [
+  {
+    name: 'Choose a safe task · 2 minutes',
+    text: 'Use the fictional workshop note below. Your goal is a short, clear invitation, not a decision about another person.',
+  },
+  {
+    name: 'Write the request · 2 minutes',
+    text: 'Copy the prompt into an approved chatbot, or use it as instructions for a paper exercise. No account is needed for the paper route.',
+  },
+  {
+    name: 'Compare every fact · 3 minutes',
+    text: 'Check the day, time, notebook instruction, welcoming language, and unconfirmed room. A polished sentence is only useful when its facts match.',
+  },
+  {
+    name: 'Keep your small win · 3 minutes',
+    text: 'Save your checked invitation locally. Write down one change you made and one thing you still need to confirm.',
+  },
+];
+const prompt = `Write a welcoming workshop invitation in 60 words or fewer.
+Use only the facts in the note. Keep uncertainty visible.
+Do not invent a date, venue, fee, booking link, or contact person.
+After the invitation, list any detail still needing confirmation.
+
+FICTIONAL NOTE
+Workshop on Saturday, 10 am–noon. Bring a notebook.
+The room has not been confirmed. Everyone is welcome.
+END NOTE`;
+---
+
+<PageLayout
+  {title}
+  {description}
+  path="/start-here/"
+  eyebrow="Start here · About ten minutes"
+  heading="Make one small thing easier."
+  lead="Take a fictional note, turn it into a useful invitation, and check the result. You can do this with an approved chatbot, a partner, or a sheet of paper."
+  schema={[howTo(title, description, '/start-here/', steps, 10)]}
+>
+  <section aria-labelledby="practice-steps">
+    <h2 id="practice-steps">Your ten-minute practice</h2>
+    <StepList {steps} />
+  </section>
+  <PromptBlock {prompt} label="Your first practice prompt" />
+  <div class="prose">
+    <h2>What would a useful answer look like?</h2>
+    <p>This is an illustrative reference answer, not a recorded model result:</p>
+    <blockquote>
+      <p>
+        Everyone is welcome at our workshop on Saturday, 10 am–noon. Please bring a notebook. The
+        room has not been confirmed yet.
+      </p>
+    </blockquote>
+    <p>
+      <strong>Before sending a real invitation:</strong> confirm the calendar date and room, and
+      agree how your group will communicate any further details. Do not send this fictional example.
+    </p>
+    <h2>How do you know you succeeded?</h2>
+    <ul>
+      <li>The draft keeps Saturday, 10 am–noon, and the notebook request.</li>
+      <li>It welcomes everyone and says the room is unconfirmed.</li>
+      <li>It adds no unsupported fee, booking link, location, or date.</li>
+      <li>You can point to the source for each factual statement.</li>
+    </ul>
+    <h2>What if you don’t have a chatbot?</h2>
+    <p>
+      Write your invitation by hand. Swap it with a partner and use the same checklist. You are
+      practicing the most useful part: giving clear instructions and judging whether an answer fits.
+    </p>
+    <h2>Where should you go next?</h2>
+    <ul>
+      <li>
+        <a href={withBase('/learn/what-ai-can-and-cannot-do/')}>
+          New to AI? Start with its strengths and limits.
+        </a>
+      </li>
+      <li>
+        <a href={withBase('/build/')}>Have a task? Try a tool blueprint.</a>
+      </li>
+      <li>
+        <a href={withBase('/playbook/run-a-session/')}>
+          Learning together? Plan a welcoming session.
+        </a>
+      </li>
+    </ul>
+  </div>
+  <Callout title="Keep the work yours">
+    <p>
+      Bridge runs no AI model and receives none of your input. If you use another service, its
+      account requirements and privacy terms apply. Use fictional data while learning.
+    </p>
+  </Callout>
+  <p class="small muted">
+    By Bridge contributors · Last verified <time datetime="2026-12-12">12 December 2026</time> ·
+    AI-assisted editorial check; human review pending.{' '}
+    <a href={withBase('/changelog/')}>Changelog</a>
+  </p>
+</PageLayout>

@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import test from 'node:test';
+import { stringify } from 'yaml';
+import { auditContent } from '../scripts/audit-content.mjs';
+
+function fixture(t) {
+  const contentDir = mkdtempSync(join(tmpdir(), 'bridge-content-'));
+  t.after(() => rmSync(contentDir, { recursive: true, force: true }));
+  const write = (id, overrides = {}, collection = 'learn') => {
+    const data = {
+      title: `Practical Bridge lesson about ${id}`,
+      description: `Learn a practical community skill with the ${id} lesson, including a fictional exercise and source checks.`,
+      locale: 'en', translationKey: id, author: 'Bridge contributors',
+      reviewStatus: 'needs-human-review', lastVerified: '2026-12-12', published: '2026-12-12',
+      version: '0.1.0', draft: false, order: 1, duration: 12, prerequisites: [], ...overrides,
+    };
+    const file = join(contentDir, collection, `${id}.md`);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `---\n${stringify(data)}---\nStart with a small, fictional example and compare the result with its source.\n`);
+  };
+  const audit = (options = {}) => auditContent({ contentDir, today: '2026-12-12', minimums: { learn: 1, tools: 0, playbook: 0 }, ...options });
+  return { write, audit, contentDir };
+}
+
+test('a published ordered curriculum with known prerequisites passes', (t) => {
+  const f = fixture(t);
+  f.write('first');
+  f.write('second', { order: 2, prerequisites: ['first'] });
+  assert.deepEqual(f.audit().errors, []);
+});
+
+test('duplicate and skipped lesson orders cannot pass', (t) => {
+  const f = fixture(t);
+  f.write('first');
+  f.write('second', { order: 1 });
+  assert.ok(f.audit().errors.some((error) => error.includes('unique and contiguous')));
+  f.write('second', { order: 3 });
+  assert.ok(f.audit().errors.some((error) => error.includes('unique and contiguous')));
+});
+
+test('missing, draft, and later prerequisites are rejected', (t) => {
+  const f = fixture(t);
+  f.write('first', { prerequisites: ['private', 'missing', 'second'] });
+  f.write('second', { order: 2 });
+  f.write('private', { draft: true, order: 3 });
+  const errors = f.audit().errors.join('\n');
+  assert.match(errors, /prerequisite does not name a published lesson: private/);
+  assert.match(errors, /prerequisite does not name a published lesson: missing/);
+  assert.match(errors, /prerequisite must precede this lesson: second/);
+});
+
+test('cycles are detected without an infinite traversal', (t) => {
+  const f = fixture(t);
+  f.write('first', { prerequisites: ['second'] });
+  f.write('second', { order: 2, prerequisites: ['first'] });
+  assert.ok(f.audit().errors.some((error) => error.includes('prerequisite cycle')));
+});
+
+test('future and impossible verification dates are rejected', (t) => {
+  const f = fixture(t);
+  f.write('first', { lastVerified: '2026-12-13' });
+  assert.ok(f.audit().errors.some((error) => error.includes('cannot be in the future')));
+  f.write('first', { lastVerified: '2026-02-30' });
+  assert.ok(f.audit().errors.some((error) => error.includes('must be a real date')));
+});
+
+test('human-reviewed status requires a distinct named reviewer', (t) => {
+  const f = fixture(t);
+  f.write('first', { reviewStatus: 'human-reviewed' });
+  assert.ok(f.audit().errors.some((error) => error.includes('requires a named reviewer')));
+  f.write('first', { reviewStatus: 'human-reviewed', reviewer: 'Bridge contributors' });
+  assert.ok(f.audit().errors.some((error) => error.includes('other than the author')));
+  f.write('first', { reviewStatus: 'human-reviewed', reviewer: 'A recorded reviewer' });
+  assert.ok(f.audit().errors.some((error) => error.includes('reviewEvidence URL')));
+  f.write('first', { reviewStatus: 'human-reviewed', reviewer: 'A recorded reviewer', reviewEvidence: 'https://example.test/reviews/first' });
+  assert.deepEqual(f.audit().errors, []);
+});
+
+test('published content minima do not count drafts', (t) => {
+  const f = fixture(t);
+  f.write('first', { draft: true });
+  assert.ok(f.audit().errors.some((error) => error.includes('found 0')));
+});
+
+test('duplicate YAML fields fail instead of silently replacing provenance', (t) => {
+  const f = fixture(t);
+  mkdirSync(join(f.contentDir, 'learn'), { recursive: true });
+  writeFileSync(join(f.contentDir, 'learn/first.md'), '---\ntitle: One lesson\nreviewStatus: needs-human-review\nreviewStatus: human-reviewed\n---\nExample.');
+  assert.ok(f.audit().errors.some((error) => error.includes('invalid frontmatter')));
+});

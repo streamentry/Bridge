@@ -1,0 +1,44 @@
+{
+  "name": "bridge-community",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Open AI lessons, practical tool blueprints, and a local community playbook.",
+  "license": "MIT",
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev --host 0.0.0.0",
+    "check": "astro check",
+    "build": "node scripts/audit-content.mjs && astro build && node scripts/audit-seo.mjs",
+    "preview": "astro preview --host 0.0.0.0",
+    "audit:seo": "node scripts/audit-seo.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser-smoke.mjs",
+    "verify": "npm run check && npm test && npm run build",
+    "audit:content": "node scripts/audit-content.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "5.0.6",
+    "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "6.4.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "cheerio": "1.2.0",
+    "prettier": "3.10.2",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3",
+    "yaml": "2.9.1"
+  },
+  "overrides": {
+    "@napi-rs/wasm-runtime": {
+      "@emnapi/core": "2.0.0-beta.3",
+      "@emnapi/runtime": "2.0.0-beta.3"
+    }
+  }
+}
