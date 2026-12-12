@@ -1,0 +1,40 @@
+name: Community Workshop Report
+description: Share what worked or broke when running a Bridge lesson or group session (NO attendee PII)
+labels: ["field-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **PRIVACY RULE:** Never include attendee names, emails, client intake notes, photos, or identifying community details.
+  - type: input
+    id: material_used
+    attributes:
+      label: Lesson, blueprint, or playbook page used
+      placeholder: "e.g., /playbook/run-a-session/ or offline kit v0.1.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Delivery mode
+      options:
+        - Printed handouts / paper-only
+        - Offline ZIP kit (local browser)
+        - Live website on phones/laptops
+        - Mixed (print + phones)
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: What worked well and where people got stuck
+      description: Include timing, confusing wording, translation issues, or missing free-tier steps.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This report contains zero attendee PII or confidential community records.
+          required: true
