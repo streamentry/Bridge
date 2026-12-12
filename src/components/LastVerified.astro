@@ -1,6 +1,7 @@
 ---
 import { isoDate, readableDate } from '../lib/content';
 import { withBase } from '../lib/site';
+import Icon from './Icon.astro';
 interface Props {
   date: Date;
   author: string;
@@ -12,17 +13,24 @@ const { date, author, reviewStatus, reviewer, version } = Astro.props;
 ---
 
 <div class="provenance">
-  <p>
-    By {author} <span aria-hidden="true">·</span> Version {version}
+  <p class="review-status icon-label">
+    <Icon name={reviewStatus === 'human-reviewed' ? 'check' : 'info'} size={17} />
+    {reviewStatus === 'human-reviewed' ? 'Human reviewed' : 'Human review pending'}
   </p>
-  <p>
-    Last verified <time datetime={isoDate(date)}>{readableDate(date)}</time>
+  <p class="provenance-date">
+    Last checked <time datetime={isoDate(date)}>{readableDate(date)}</time> · {author}
   </p>
-  <p class="verification-note">
-    {reviewStatus === 'human-reviewed'
-      ? `Human review: ${reviewer}`
-      : 'AI-assisted editorial check. Human review pending.'}{' '}
-    <a href={withBase('/about/#how-is-the-content-checked')}>What this means</a> ·{' '}
-    <a href={withBase('/changelog/')}>Changelog</a>
-  </p>
+  <details class="disclosure review-details">
+    <summary>Review details</summary>
+    <div class="disclosure-body">
+      <p>
+        Version {version}.{' '}
+        {reviewStatus === 'human-reviewed'
+          ? `Reviewed by ${reviewer}.`
+          : 'AI-assisted editorial check; awaiting a human reader.'}
+      </p>
+      <a href={withBase('/about/#how-is-the-content-checked')}>Review policy</a> ·{' '}
+      <a href={withBase('/changelog/')}>Changelog</a>
+    </div>
+  </details>
 </div>

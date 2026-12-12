@@ -3,6 +3,7 @@ import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import ArticleLayout from './ArticleLayout.astro';
 import StepList from '../components/StepList.astro';
+import Icon from '../components/Icon.astro';
 import { withBase } from '../lib/site';
 import { howTo, webPage } from '../lib/schema';
 import { isoDate } from '../lib/content';
@@ -28,8 +29,8 @@ const schema = data.steps
 <ArticleLayout
   {entry}
   collection="playbook"
-  label="Connect"
-  eyebrow={`Community playbook · For ${data.audience.join(', ')}`}
+  label="Groups"
+  eyebrow={`Group guide · ${data.duration} min read`}
   {headings}
   schema={[schema]}
 >
@@ -38,27 +39,37 @@ const schema = data.steps
   </div>
   {data.steps && (
     <section class="spaced" aria-label="Guide recap">
-      <h2>Your next steps</h2>
+      <h2 class="icon-label">
+        <Icon name="list" size={24} /> Next steps
+      </h2>
       <StepList steps={data.steps} />
     </section>
   )}
-  <nav slot="sidebar" aria-label="Community playbook">
-    <h2>Make it happen locally</h2>
-    <ol class="course-list">
-      {guides.map((guide) => (
-        <li>
-          <a
-            href={withBase(`/playbook/${guide.id}/`)}
-            aria-current={guide.id === entry.id ? 'page' : undefined}
-          >
-            <span>{String(guide.data.order).padStart(2, '0')}</span>
-            {guide.data.title}
-          </a>
-        </li>
-      ))}
-    </ol>
+  <div slot="sidebar">
+    <details class="disclosure related-pages">
+      <summary>
+        <span class="icon-label">
+          <Icon name="people" size={18} /> All guides
+        </span>
+      </summary>
+      <nav class="disclosure-body" aria-label="Community playbook">
+        <ol class="course-list">
+          {guides.map((guide) => (
+            <li>
+              <a
+                href={withBase(`/playbook/${guide.id}/`)}
+                aria-current={guide.id === entry.id ? 'page' : undefined}
+              >
+                <span>{String(guide.data.order).padStart(2, '0')}</span>
+                {guide.data.title}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
     <a class="text-link" href={withBase('/downloads/')}>
-      Get the offline kit →
+      <Icon name="download" size={18} /> Offline kit
     </a>
-  </nav>
+  </div>
 </ArticleLayout>

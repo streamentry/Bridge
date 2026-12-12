@@ -3,10 +3,10 @@ import Icon from './Icon.astro';
 import { withBase, withoutBase } from '../lib/site';
 const current = withoutBase(Astro.url.pathname);
 const items = [
-  { label: 'Learn', href: '/learn/' },
-  { label: 'Build', href: '/build/' },
-  { label: 'Connect', href: '/playbook/' },
-  { label: 'About', href: '/about/' },
+  { label: 'Learn', href: '/learn/', icon: 'book' },
+  { label: 'Tools', href: '/build/', icon: 'tools' },
+  { label: 'Groups', href: '/playbook/', icon: 'people' },
+  { label: 'About', href: '/about/', icon: 'info' },
 ];
 ---
 
@@ -26,6 +26,7 @@ const items = [
               href={withBase(item.href)}
               aria-current={current.startsWith(item.href) ? 'page' : undefined}
             >
+              <Icon name={item.icon} size={19} />
               {item.label}
             </a>
           </li>
@@ -33,7 +34,7 @@ const items = [
       </ul>
     </nav>
     <a class="button button-small header-cta" href={withBase('/start-here/')}>
-      Start here <Icon size={17} />
+      <Icon name="play" size={18} /> Start here
     </a>
   </div>
 </header>

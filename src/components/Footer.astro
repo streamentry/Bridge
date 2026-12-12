@@ -12,38 +12,50 @@ import Icon from './Icon.astro';
         </span>
         Bridge<span class="brand-dot">.</span>
       </a>
-      <p>
-        Useful knowledge belongs
-        <br />
-        in everyone's hands.
-      </p>
+      <p>Learn. Try. Share.</p>
     </div>
     <div class="footer-links">
-      <h2>Find your next step</h2>
-      <a href={withBase('/learn/')}>Learn a skill</a>
-      <a href={withBase('/build/')}>Build a useful tool</a>
-      <a href={withBase('/playbook/')}>Bring people together</a>
-    </div>
-    <div class="footer-links">
-      <h2>Make it your own</h2>
-      <a href={withBase('/downloads/')}>Offline & printable kit</a>
-      <a href={SITE.repository}>
-        Source on GitHub <Icon name="external" size={13} />
+      <h2>Explore</h2>
+      <a href={withBase('/learn/')}>
+        <Icon name="book" size={17} /> Learn
       </a>
-      <a href={withBase('/rss.xml')}>Updates via RSS</a>
+      <a href={withBase('/build/')}>
+        <Icon name="tools" size={17} /> Tools
+      </a>
+      <a href={withBase('/playbook/')}>
+        <Icon name="people" size={17} /> Groups
+      </a>
     </div>
     <div class="footer-links">
-      <h2>Built on trust</h2>
-      <a href={withBase('/about/')}>About & editorial policy</a>
-      <a href={withBase('/privacy/')}>Privacy</a>
-      <a href={withBase('/model-checks/')}>Recorded prompt checks</a>
+      <h2>Take it with you</h2>
+      <a href={withBase('/downloads/')}>
+        <Icon name="download" size={17} /> Offline kit
+      </a>
+      <a href={SITE.repository}>
+        <Icon name="external" size={17} /> GitHub
+      </a>
+      <a href={withBase('/rss.xml')}>
+        <Icon name="list" size={17} /> RSS updates
+      </a>
+    </div>
+    <div class="footer-links">
+      <h2>About Bridge</h2>
+      <a href={withBase('/about/')}>
+        <Icon name="info" size={17} /> About & review
+      </a>
+      <a href={withBase('/privacy/')}>
+        <Icon name="shield" size={17} /> Privacy
+      </a>
+      <a href={withBase('/model-checks/')}>
+        <Icon name="check" size={17} /> Prompt checks
+      </a>
       <a href={`${SITE.repository}/issues/new?template=correction.yml`}>
-        Suggest a correction <Icon name="external" size={13} />
+        <Icon name="pencil" size={17} /> Suggest a correction
       </a>
     </div>
   </div>
   <div class="container footer-bottom">
-    <p>Free to use. Open to adapt. Made to pass on.</p>
+    <p>Free to use & adapt.</p>
     <p>
       <a href="https://creativecommons.org/licenses/by-sa/4.0/">Content CC BY-SA 4.0</a> ·{' '}
       <a href={`${SITE.repository}/blob/main/LICENSE`}>Code MIT</a>

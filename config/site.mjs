@@ -23,7 +23,7 @@ export const SITE = Object.freeze({
   author: 'Bridge contributors',
   repository: 'https://github.com/streamentry/Bridge',
   ogImage: '/og/default.png',
-  version: '0.1.1',
+  version: '0.1.2',
 });
 
 /** Prefix a local route exactly once, including on project-subpath hosts. */

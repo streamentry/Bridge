@@ -2,6 +2,7 @@
 import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import ArticleLayout from './ArticleLayout.astro';
+import Icon from '../components/Icon.astro';
 import { withBase } from '../lib/site';
 import { isoDate, contentPath } from '../lib/content';
 import { learningResource } from '../lib/schema';
@@ -26,70 +27,92 @@ const schema = learningResource({
   {entry}
   collection="learn"
   label="Learn"
-  eyebrow={`Lesson ${String(entry.data.order).padStart(2, '0')} of ${lessons.length} · ${entry.data.duration} minutes · ${entry.data.phase}`}
+  eyebrow={`Lesson ${String(entry.data.order).padStart(2, '0')} / ${lessons.length} · ${entry.data.duration} min · ${entry.data.phase}`}
   {headings}
   schema={[schema]}
 >
-  <div class="outcomes">
-    <h2>By the end, you can</h2>
-    <ul>
-      {entry.data.objectives.map((objective) => (
-        <li>{objective}</li>
-      ))}
-    </ul>
-    {entry.data.prerequisites.length > 0 && (
-      <p class="small spaced">
-        Helpful first:{' '}
-        {entry.data.prerequisites.map((id, i) => (
-          <>
-            <a href={withBase(contentPath('learn', id))}>
-              {lessons.find((lesson) => lesson.id === id)?.data.title ?? id}
-            </a>
-            {i < entry.data.prerequisites.length - 1 ? ', ' : ''}
-          </>
+  <details class="disclosure learning-goals">
+    <summary>
+      <span class="icon-label">
+        <Icon name="check" size={20} /> You’ll practice
+      </span>
+    </summary>
+    <div class="disclosure-body">
+      <ul>
+        {entry.data.objectives.map((objective) => (
+          <li>{objective}</li>
         ))}
-      </p>
-    )}
-  </div>
+      </ul>
+      {entry.data.prerequisites.length > 0 && (
+        <p class="small spaced">
+          Helpful first:{' '}
+          {entry.data.prerequisites.map((id, i) => (
+            <>
+              <a href={withBase(contentPath('learn', id))}>
+                {lessons.find((lesson) => lesson.id === id)?.data.title ?? id}
+              </a>
+              {i < entry.data.prerequisites.length - 1 ? ', ' : ''}
+            </>
+          ))}
+        </p>
+      )}
+    </div>
+  </details>
   <div class="prose">
     <slot />
   </div>
   <nav class="lesson-pagination" aria-label="Lesson navigation">
     {previous ? (
       <a href={withBase(contentPath('learn', previous.id))}>
-        <span>← Previous lesson</span>
+        <span class="icon-label">
+          <Icon name="arrow-left" size={16} /> Previous
+        </span>
         {previous.data.title}
       </a>
     ) : (
       <a href={withBase('/learn/')}>
-        <span>Course overview</span>Find your own pace
+        <span class="icon-label">
+          <Icon name="book" size={16} /> All lessons
+        </span>
+        Choose a skill
       </a>
     )}
     {next ? (
       <a href={withBase(contentPath('learn', next.id))}>
-        <span>Next lesson →</span>
+        <span class="icon-label">
+          Next <Icon size={16} />
+        </span>
         {next.data.title}
       </a>
     ) : (
       <a href={withBase('/playbook/run-a-session/')}>
-        <span>Put it into practice →</span>Help someone else learn
+        <span class="icon-label">
+          <Icon name="people" size={16} /> Share
+        </span>
+        Run a session
       </a>
     )}
   </nav>
-  <nav slot="sidebar" aria-label="All lessons">
-    <h2>The 12-lesson path</h2>
-    <ol class="course-list">
-      {lessons.map((lesson) => (
-        <li>
-          <a
-            href={withBase(contentPath('learn', lesson.id))}
-            aria-current={lesson.id === entry.id ? 'page' : undefined}
-          >
-            <span>{String(lesson.data.order).padStart(2, '0')}</span>
-            {lesson.data.title}
-          </a>
-        </li>
-      ))}
-    </ol>
-  </nav>
+  <details slot="sidebar" class="disclosure related-pages">
+    <summary>
+      <span class="icon-label">
+        <Icon name="book" size={18} /> All lessons
+      </span>
+    </summary>
+    <nav class="disclosure-body" aria-label="All lessons">
+      <ol class="course-list">
+        {lessons.map((lesson) => (
+          <li>
+            <a
+              href={withBase(contentPath('learn', lesson.id))}
+              aria-current={lesson.id === entry.id ? 'page' : undefined}
+            >
+              <span>{String(lesson.data.order).padStart(2, '0')}</span>
+              {lesson.data.title}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </details>
 </ArticleLayout>

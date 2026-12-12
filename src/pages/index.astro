@@ -7,24 +7,24 @@ import { byOrder } from '../lib/content';
 const lessons = (await getCollection('learn', ({ data }) => !data.draft)).sort(byOrder);
 const paths = [
   {
-    title: 'Learn a little.',
-    text: 'Small lessons for real life. Get comfortable with AI, ask better questions, and know when to check the answer.',
-    detail: '12 lessons · 20 minutes or less',
+    title: 'Learn',
+    text: 'Try a skill. Check your answer.',
+    detail: '12 lessons · 20 min or less',
     icon: 'book',
     href: '/learn/',
   },
   {
-    title: 'Make it useful.',
-    text: 'Turn the work you already do into a simple, repeatable workflow. Start with a blueprint and make it yours.',
-    detail: '3 blueprints · No code needed',
+    title: 'Tools',
+    text: 'Copy a prompt. Review the result.',
+    detail: '3 templates · No code',
     icon: 'tools',
     href: '/build/',
   },
   {
-    title: 'Pass it on.',
-    text: 'Bring a few people together. Share what works, learn from each other, and grow something in your community.',
-    detail: 'A playbook · Built for local groups',
-    icon: 'community',
+    title: 'Groups',
+    text: 'Run a session. Share what works.',
+    detail: 'Session plan · Slides · Guides',
+    icon: 'people',
     href: '/playbook/',
   },
 ];
@@ -34,43 +34,43 @@ const paths = [
   <section class="container hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="tag">
-        <span class="tag-dot" aria-hidden="true"></span>Open knowledge. Local possibility.
+        <Icon name="book" size={14} />
+        Free, practical learning
       </p>
       <h1 id="hero-title">
-        A little know-how.
-        <br />A lot more
+        Learn useful
         <br />
-        <em>possible.</em>
+        <em>AI skills.</em>
       </h1>
-      <p class="lead">
-        Practical AI skills for the work that matters to you. Free lessons, useful tools, and a way
-        to bring your community along.
-      </p>
+      <p class="lead">Try a lesson, use a template, or learn with others.</p>
       <div class="hero-actions">
         <a class="button" href={withBase('/start-here/')}>
-          Find your first small win <Icon size={19} />
+          <Icon name="play" size={19} />
+          Start · 10 min
         </a>
         <a class="text-link" href={withBase('/learn/')}>
-          Explore the lessons <Icon size={17} />
+          <Icon name="book" size={17} />
+          Browse lessons
         </a>
       </div>
       <p class="hero-note">
-        <Icon name="check" size={14} />
-        No account. No tracking. Start where you are.
+        <Icon name="shield" size={15} />
+        No account · No tracking
       </p>
     </div>
     <div class="hero-art">
       <span class="hero-sun">
-        <Icon name="sun" size={49} />
+        <Icon name="pencil" size={49} />
       </span>
       <div class="example-card">
         <div class="example-label">
-          <span class="eyebrow">Your first small win</span>
-          <Icon name="tools" size={20} />
+          <span class="eyebrow">A quick example</span>
+          <Icon name="message" size={20} />
         </div>
         <h2>
-          A messy note.
-          <br />A clear next step.
+          From note
+          <br />
+          to invitation.
         </h2>
         <div class="example-input">
           <strong>The fictional note</strong>“Workshop Sat, 10 am–noon. Bring a notebook. Room not
@@ -81,14 +81,14 @@ const paths = [
           am–noon. Bring a notebook. The room has not been confirmed yet.
         </div>
         <div class="example-footer">
-          <span>Keep the facts. Keep the uncertainty.</span>
+          <span>Keep facts and uncertainty.</span>
           <Icon name="check" size={16} />
         </div>
       </div>
       <div class="little-note">
-        Small steps.
+        Check first.
         <br />
-        Shared forward.
+        Then share.
       </div>
     </div>
   </section>
@@ -96,42 +96,39 @@ const paths = [
     <div class="container values-inner">
       <p>
         <Icon name="book" size={16} />
-        Free to learn
+        Free lessons
       </p>
       <p>
-        <Icon name="tools" size={16} />
-        Open to adapt
+        <Icon name="pencil" size={16} />
+        Editable templates
       </p>
       <p>
-        <Icon name="community" size={16} />
-        Owned by your community
+        <Icon name="document" size={16} />
+        Paper options
       </p>
       <p>
-        <Icon name="check" size={16} />
-        Works without a login
+        <Icon name="package" size={16} />
+        Offline reading
       </p>
     </div>
   </div>
   <section class="container section" aria-labelledby="paths-title">
     <div class="section-heading">
       <div>
-        <p class="eyebrow">One bridge. Three ways forward.</p>
-        <h2 id="paths-title">Start with what you need.</h2>
+        <h2 id="paths-title">Choose a path.</h2>
       </div>
-      <p>
-        You don’t need to be technical.
-        <br />
-        You just need somewhere to begin.
-      </p>
+      <a class="text-link" href={withBase('/downloads/')}>
+        <Icon name="download" size={18} />
+        Offline kit
+      </a>
     </div>
     <div class="paths-grid">
-      {paths.map((path, index) => (
+      {paths.map((path) => (
         <a class="path-card" href={withBase(path.href)}>
           <div class="card-top">
             <span class="card-icon">
               <Icon name={path.icon} size={32} />
             </span>
-            <span class="card-number">0{index + 1}</span>
           </div>
           <h3>{path.title}</h3>
           <p>{path.text}</p>
@@ -146,11 +143,14 @@ const paths = [
   <section class="container section first-steps" aria-labelledby="first-title">
     <div class="section-heading">
       <div>
-        <p class="eyebrow">A good place to begin</p>
-        <h2 id="first-title">Three lessons. A little more confidence.</h2>
+        <p class="eyebrow icon-label">
+          <Icon name="book" size={17} />
+          Learn
+        </p>
+        <h2 id="first-title">Start with the basics.</h2>
       </div>
       <a class="text-link" href={withBase('/learn/')}>
-        See all 12 lessons <Icon size={19} />
+        All 12 lessons <Icon size={19} />
       </a>
     </div>
     <div>
@@ -159,11 +159,10 @@ const paths = [
           <span class="lesson-number">{String(lesson.data.order).padStart(2, '0')}</span>
           <div>
             <h3>{lesson.data.title}</h3>
-            <p>{lesson.data.objectives[0]}</p>
           </div>
           <span class="duration">
+            <Icon name="clock" size={16} />
             {lesson.data.duration} min
-            <Icon size={19} />
           </span>
         </a>
       ))}
@@ -171,21 +170,18 @@ const paths = [
   </section>
   <section class="container community-banner" aria-labelledby="community-title">
     <div>
-      <p class="eyebrow">Better, together</p>
-      <h2 id="community-title">
-        Knowledge grows
-        <br />
-        when you pass it on.
-      </h2>
-      <p>
-        A library table. A classroom. A few neighbors. You already have the beginning of a Bridge.
+      <p class="eyebrow icon-label">
+        <Icon name="people" size={18} />
+        Groups
       </p>
+      <h2 id="community-title">Learn with your group.</h2>
+      <p>90-minute plan · Slides · Paper exercises</p>
     </div>
     <div class="banner-actions">
       <a class="button button-light" href={withBase('/playbook/run-a-session/')}>
-        Bring a group together <Icon size={18} />
+        <Icon name="people" size={18} />
+        Run a session
       </a>
-      <p>Everything you need for your first session.</p>
     </div>
   </section>
 </BaseLayout>

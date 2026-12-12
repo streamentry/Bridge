@@ -67,12 +67,94 @@ const report = {
   offlinePagesWithoutJavaScript: 0,
   offlineExternalRequests: [],
   offlineFailedResources: [],
+  articleNavigationChecks: [],
+  disclosurePrintChecks: [],
 };
 const local = (path) => `${origin}${withBase(path)}`;
 const walk = (directory) =>
   readdirSync(directory, { withFileTypes: true }).flatMap((item) =>
     item.isDirectory() ? walk(join(directory, item.name)) : [join(directory, item.name)],
   );
+
+// These interactions must use native HTML: both callers disable JavaScript, and
+// one reads the extracted kit with networking disabled as well.
+async function checkArticleNavigation(testedPage, mode) {
+  const review = testedPage.locator('details').filter({
+    has: testedPage.locator('summary').filter({ hasText: 'Review details' }),
+  });
+  assert.equal(await review.count(), 1, `${mode}: one review disclosure`);
+  assert.equal(await review.evaluate((element) => element.open), false);
+  await expect(testedPage.getByText('Human review pending', { exact: true })).toBeVisible();
+
+  const navigation = testedPage.getByRole('navigation', {
+    name: 'Article sections',
+    includeHidden: true,
+  });
+  const sections = testedPage.locator('details').filter({ has: navigation });
+  const summary = sections.locator('summary');
+  await expect(summary).toBeVisible();
+  assert.equal(await sections.evaluate((element) => element.open), false);
+  await expect(navigation).not.toBeVisible();
+  await summary.focus();
+  await testedPage.keyboard.press('Enter');
+  await expect(navigation).toBeVisible();
+  await testedPage.keyboard.press('Space');
+  await expect(navigation).not.toBeVisible();
+  await testedPage.keyboard.press('Enter');
+  await expect(navigation).toBeVisible();
+
+  const firstSection = navigation.getByRole('link').first();
+  const fragment = await firstSection.getAttribute('href');
+  assert.ok(fragment?.startsWith('#'), `${mode}: section links stay in the article`);
+  const heading = testedPage.getByRole('heading', {
+    name: (await firstSection.innerText()).trim(),
+    exact: true,
+  });
+  await firstSection.focus();
+  await testedPage.keyboard.press('Enter');
+  await expect.poll(() => new URL(testedPage.url()).hash).toBe(fragment);
+  await expect
+    .poll(() =>
+      heading.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return box.top >= 0 && box.bottom <= window.innerHeight;
+      }),
+    )
+    .toBe(true);
+  report.articleNavigationChecks.push({
+    mode,
+    keyboardToggle: true,
+    sectionAnchor: true,
+    reviewStatusVisibleWhileClosed: true,
+  });
+}
+
+async function checkClosedDisclosurePrint(testedPage, mode) {
+  const example = testedPage.locator('details').filter({ has: testedPage.locator('blockquote') });
+  assert.equal(await example.count(), 1, `${mode}: one illustrative answer`);
+  assert.equal(await example.evaluate((element) => element.open), false);
+  const answer = example.locator('blockquote');
+  await expect(answer).not.toBeVisible();
+  await testedPage.emulateMedia({ media: 'print' });
+  await expect(answer).toBeVisible();
+  await expect(answer).toContainText('The room has not been confirmed yet.');
+  assert.equal(
+    await example.evaluate((element) => element.open),
+    false,
+    `${mode}: printing must not depend on JavaScript opening the disclosure`,
+  );
+  await testedPage.emulateMedia({ media: 'screen' });
+  await expect(answer).not.toBeVisible();
+  await example.locator('summary').focus();
+  await testedPage.keyboard.press('Enter');
+  await expect(answer).toBeVisible();
+  report.disclosurePrintChecks.push({
+    mode,
+    closedContentPrints: true,
+    screenStatePreserved: true,
+    keyboardOpensAnswer: true,
+  });
+}
 try {
   const readinessDeadline = Date.now() + 15000;
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -145,6 +227,10 @@ try {
   const missing = await plainPage.goto(local('/this-page-does-not-exist/'));
   assert.equal(missing.status(), 404, 'Unknown routes must return a real HTTP404');
   assert.match(await plainPage.locator('h1').innerText(), /next step/);
+  await plainPage.goto(local('/learn/what-ai-can-and-cannot-do/'));
+  await checkArticleNavigation(plainPage, 'web without JavaScript');
+  await plainPage.goto(local('/start-here/'));
+  await checkClosedDisclosurePrint(plainPage, 'web without JavaScript');
   await noJs.close();
 
   const context = await browser.newContext({
@@ -165,6 +251,7 @@ try {
     '/build/',
     '/build/intake-summarizer/',
     '/build/plain-language-translator/',
+    '/playbook/',
     '/playbook/run-a-session/',
     '/downloads/',
     '/slides/',
@@ -191,9 +278,12 @@ try {
     await page.setViewportSize({ width, height: 960 });
     for (const route of [
       '/',
+      '/start-here/',
       '/learn/',
       '/learn/what-ai-can-and-cannot-do/',
+      '/build/',
       '/build/plain-language-translator/',
+      '/playbook/',
       '/playbook/run-a-pilot/',
       '/downloads/',
     ]) {
@@ -279,6 +369,9 @@ try {
     offlinePage.url(),
     pathToFileURL(join(offlineRoot, 'learn/what-ai-can-and-cannot-do/index.html')).href,
   );
+  await checkArticleNavigation(offlinePage, 'extracted kit without JavaScript or network');
+  await offlinePage.goto(pathToFileURL(join(offlineRoot, 'start-here/index.html')).href);
+  await checkClosedDisclosurePrint(offlinePage, 'extracted kit without JavaScript or network');
   await offlinePage.goto(
     pathToFileURL(join(offlineRoot, 'build/intake-summarizer/index.html')).href,
   );
@@ -308,13 +401,19 @@ try {
     ['home-hero', '/', 1440, 900],
     ['home-mobile', '/', 390, 844],
     ['lesson-desktop', '/learn/what-ai-can-and-cannot-do/', 1440, 1000],
+    ['start-here-mobile', '/start-here/', 390, 844],
+    ['tools-desktop', '/build/', 1440, 1000],
+    ['lesson-sections-mobile', '/learn/what-ai-can-and-cannot-do/', 390, 1000],
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto(local(route));
+    if (name === 'lesson-sections-mobile') {
+      await page.locator('summary').filter({ hasText: 'Sections' }).click();
+    }
     const path = join(output, `${name}.png`);
     await page.screenshot({
       path,
-      fullPage: !['lesson-desktop', 'home-hero'].includes(name),
+      fullPage: !['lesson-desktop', 'home-hero', 'lesson-sections-mobile'].includes(name),
       animations: 'disabled',
     });
     report.screenshots.push(path);
