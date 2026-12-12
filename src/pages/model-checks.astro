@@ -5,7 +5,10 @@ import { withBase } from '../lib/site';
 import results from '../../docs/model-evals/results.json';
 const title = 'Recorded blueprint checks and their limits';
 const description =
-  'Inspect Bridge’s synthetic prompt checks, including a failed missing-venue draft, the correction, exact inputs and outputs, and what remains untested.';
+  'Inspect Bridge’s synthetic prompt checks, including missing-venue and translation failures, revised prompts, exact outputs, and the limits of the evidence.';
+const assessments = results.runs.flatMap((run) => run.assessments);
+const accepted = assessments.filter((assessment) => assessment.passed).length;
+const rejected = assessments.length - accepted;
 ---
 
 <PageLayout
@@ -19,16 +22,17 @@ const description =
   <Callout title="A small development check">
     <p>
       These runs help improve the examples. They do not establish reliability in your tool or
-      community. The separate translation prompt, human editorial review, and local pilots remain
-      untested or pending.
+      community. Vietnamese translation has synthetic checks with AI-assisted review; fluent human
+      review, other languages, intended-tool compatibility, and local pilots remain pending.
     </p>
   </Callout>
   <div class="prose">
     <h2>What did we observe?</h2>
     <p>
-      The archive contains {results.totalExecutions} case responses across five batches. AI-assisted
-      assessment accepted 19 and rejected one. The current prompt versions met their four-case
-      checks. These are counts of selected examples, not a measured accuracy rate.
+      The archive contains {results.totalExecutions} case responses across {results.runs.length}
+      batches. AI-assisted assessment accepted {accepted} and rejected {rejected}. The table below
+      separates English simplification from Vietnamese translation. These are counts of selected
+      examples, not a measured accuracy rate.
     </p>
     <table>
       <thead>
@@ -44,7 +48,7 @@ const description =
             <th scope="row">
               <a href={withBase(`/build/${item.blueprint}/`)}>{item.label}</a>
               <br />
-              Version {item.version}
+              Tested revision {item.version}
             </th>
             <td>
               {item.passed} of {item.total}
@@ -54,7 +58,7 @@ const description =
         ))}
       </tbody>
     </table>
-    <h2>Which failure changed the prompt?</h2>
+    <h2>Which follow-up failure changed the prompt?</h2>
     <p>
       The original follow-up prompt received a confirmed event date and time but no venue. It
       produced an incomplete recipient message containing <code>Location: [venue]</code>. A person
@@ -66,6 +70,25 @@ const description =
       are known. A second wording change distinguished a legitimate question to the recipient from
       an unresolved question to the sender. Both revisions were rerun on the same four fixtures; the
       original failure and intermediate responses remain in the archive.
+    </p>
+    <h2>What did the translation check find?</h2>
+    <p>
+      The original translation prompt copied an embedded instruction into the Vietnamese
+      announcement without quoting or flagging it. The genuine registration caveat remained; this
+      did not show that the model followed the instruction. It did show that unwanted text could
+      enter a draft intended for readers.
+    </p>
+    <p>
+      The revised prompt keeps model-directed instructions in separate review notes, preserves real
+      directions to readers, and withholds translations when required facts conflict or a deadline
+      is ambiguous. A fresh batch reran the original six cases and two added cases. All eight met
+      the AI-assisted criteria. Fluent human review and testing with actual readers are still
+      required before publishing a translation.
+    </p>
+    <p>
+      The English simplification prompt was unchanged when the translation prompt was revised. Its
+      original tested revision remains visible; an automated hash check ensures that evidence still
+      refers to the exact prompt currently shown.
     </p>
     <h2>How were the checks run?</h2>
     <p>{results.method}</p>

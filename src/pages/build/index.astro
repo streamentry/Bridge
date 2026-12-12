@@ -52,7 +52,8 @@ const tools = (await getCollection('tools', ({ data }) => !data.draft)).sort(
           These are recipes, not hosted AI tools. Bridge receives no prompts or records. You can use
           an approved chatbot or complete the same workflow on paper. Read the{' '}
           <a href={withBase('/model-checks/')}>recorded synthetic prompt checks</a> and their limits
-          before adapting a workflow. The translation step remains untested.
+          before adapting a workflow. Vietnamese translation has a small synthetic check; fluent
+          human review and compatibility with your chosen tool remain pending.
         </p>
       </Callout>
       <div class="info-band">

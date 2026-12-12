@@ -8,7 +8,7 @@ No learner accounts. No application analytics. No hosted prompts or personal rec
 
 ## Project status
 
-The **v0.1 implementation candidate** contains the complete software and editorial scope from the [original project brief](PROJECT_BRIEF.md). It is ready for technical review and local trials; it is **not yet a human-reviewed, field-validated public launch**.
+The **v0.1.1 implementation candidate** contains the software and editorial scope from the [original project brief](PROJECT_BRIEF.md), a full offline reading kit, and recorded prompt checks. It is ready for review and local trials; it is **not yet a human-reviewed, field-validated public launch**.
 
 | Deliverable | Status |
 | --- | --- |
@@ -17,12 +17,19 @@ The **v0.1 implementation candidate** contains the complete software and editori
 | Intake summarizer, plain-language translator, follow-up drafter | Written; synthetic prompt smoke evidence tracked separately |
 | Six community guides, facilitator notes, ten workshop slides | Written; human editorial review pending |
 | Two printable PDFs and five editable workshop templates | Included |
+| Complete offline ZIP, opened directly in a browser | Included; no installation or local server required |
 | Sitemap, RSS, canonicals, JSON-LD, generated `llms.txt`, Markdown companions | Implemented and audited at build time |
 | Content graph, publishing regression checks, browser checks, CI | Included |
 | Human editorial review and two local pilots | Pending; never inferred from passing tests |
 | Production hosting and deployed-host verification | Pending; publishing workflow is manual |
 
-Read [the technical verification](docs/VERIFICATION.md), [launch validation record](docs/VALIDATION.md), [recorded model checks](docs/MODEL_CHECKS.md), and [AI-assisted editorial review](docs/EDITORIAL_REVIEW.md) for the evidence and remaining work. The brief's six-month adoption and completion targets are goals, not reported results.
+Read [the latest technical verification](docs/VERIFICATION-0.1.1.md), [initial verification](docs/VERIFICATION.md), [launch validation record](docs/VALIDATION.md), [recorded model checks](docs/MODEL_CHECKS.md), and [AI-assisted editorial review](docs/EDITORIAL_REVIEW.md) for the evidence and remaining work. The brief's six-month adoption and completion targets are goals, not reported results.
+
+## Use the complete kit without installing anything
+
+Download the [v0.1.1 offline pilot kit](releases/bridge-offline-kit-v0.1.1.zip), extract the entire ZIP, and open **`bridge-offline/index.html`** in a browser. Keep the complete folder together when sharing it. All lessons, blueprints, community guides, workshop slides, editable templates, PDFs, and recorded model checks are included. External sources are marked online and still need internet.
+
+No Node installation, local server, JavaScript, model account, or internet connection is needed to read the extracted kit. Select prompt text to copy it; use the browser's Print command. Some mobile file viewers restrict local HTML navigation; the PDFs and Markdown files provide an alternative. The kit preserves pending human-review labels and does not establish that a local pilot happened. See [offline instructions and integrity checks](docs/OFFLINE.md) and the [archive checksum](releases/bridge-offline-kit-v0.1.1.zip.sha256).
 
 ## Run locally
 
@@ -63,7 +70,8 @@ On a Linux machine missing browser system libraries, use `npx playwright install
 | `npm run check` | Check Astro and TypeScript |
 | `npm test` | Exercise publishing, content, and toolchain regressions |
 | `npm run audit:content` | Check completeness, ordering, prerequisites, dates, and review provenance |
-| `npm run build` | Audit content, build `dist/`, then audit the actual output |
+| `npm run build` | Audit content, build `dist/`, export/package the offline kit, then audit the actual output |
+| `npm run package:offline` | Recreate the offline folder, ZIP, and checksum from an existing build with the same `SITE_URL` |
 | `npm run audit:seo` | Recheck an existing `dist/` using the same `SITE_URL` |
 | `npm run preview` | Serve the generated site locally |
 | `npm run test:browser` | Check JavaScript-free reading, accessibility, mobile layouts, clipboard, downloads, storage, and HTTP404 behavior |
@@ -106,7 +114,7 @@ The initial collection remains `needs-human-review`. Automated checks and model-
 
 ## Offline and printable materials
 
-The PDFs and editable source templates are committed under `public/downloads/`. The facilitator kit is three A4 pages; the privacy checklist is two. Both retain source attribution and editorial status.
+The PDFs and editable source templates are committed under `public/downloads/`. The facilitator kit is three A4 pages; the privacy checklist is two. Both retain source attribution and editorial status. The ten workshop slides use the same fictional notice, protected facts, and 90-minute agenda as the kit, including its break and second practice exercise.
 
 To regenerate PDFs after editing their Markdown source:
 
@@ -117,7 +125,7 @@ python scripts/generate-downloads.py
 
 Render and visually inspect all pages after regeneration. The generator records a source SHA-256 in PDF metadata; a PDF file header check alone cannot prove layout or content fidelity. `scripts/generate-assets.py` regenerates the original social cards using Pillow and DejaVu Sans. Normal site builds use the committed assets and require no Python installation.
 
-To preserve a full website for local reading, build once and serve `dist/` with a static server configured at the same base path. Individual Markdown downloads work directly in a text editor. A live chatbot remains optional; paper exercises work offline.
+Every build generates `dist/downloads/bridge-offline-kit.zip` and its SHA-256 checksum. The saved pages use relative file links, retain source provenance, and remove executable JavaScript. The ZIP contains a file-by-file integrity manifest and both licenses. The versioned ZIP under `releases/` is a durable pilot snapshot; it does not expire with CI artifacts. See [OFFLINE.md](docs/OFFLINE.md) for export and browser verification details. Individual Markdown downloads also work directly in a text editor. A live chatbot remains optional; paper exercises work offline.
 
 ## Deploy an independent copy
 
@@ -151,8 +159,9 @@ src/pages/                  Static routes and generated feeds/exports
 src/lib/                    Pure URL, schema, date, and content helpers
 src/styles/                 Responsive reading and print styles
 public/downloads/           Printable PDFs and editable source handouts
+releases/                   Versioned offline pilot ZIP and checksum
 scripts/                    Content/output audits and asset generators
-tests/                      Mutation regressions and browser verification
+tests/                      Publishing, offline, and browser verification
 docs/                       Editorial, technical, and launch evidence
 .github/workflows/          CI and manual Pages publication
 ```

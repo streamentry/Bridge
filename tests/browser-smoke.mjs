@@ -1,10 +1,22 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
-import { join, resolve, relative, sep } from 'node:path';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, join, resolve, relative, sep } from 'node:path';
+import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { createServer } from 'node:net';
 import { chromium, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { unzipSync } from 'fflate';
+import { auditOfflineKit } from '../scripts/offline-export.mjs';
 import { SITE, withBase } from '../config/site.mjs';
 
 const output = resolve(process.env.SCREENSHOT_DIR || 'test-results');
@@ -41,6 +53,7 @@ server.stderr.on('data', (chunk) => {
   serverLog += chunk;
 });
 let browser;
+let extractedKit;
 const report = {
   site: SITE.url,
   htmlPagesWithoutJavaScript: 0,
@@ -51,6 +64,9 @@ const report = {
   failedResources: [],
   errors: [],
   screenshots: [],
+  offlinePagesWithoutJavaScript: 0,
+  offlineExternalRequests: [],
+  offlineFailedResources: [],
 };
 const local = (path) => `${origin}${withBase(path)}`;
 const walk = (directory) =>
@@ -215,6 +231,78 @@ try {
   const markdown = await context.request.get(local('/content/learn/what-ai-can-and-cannot-do.md'));
   assert.equal(markdown.status(), 200);
   assert.match(await markdown.text(), /Human review pending/);
+  const kitResponse = await context.request.get(local('/downloads/bridge-offline-kit.zip'));
+  assert.equal(kitResponse.status(), 200, 'The full offline kit must be downloadable');
+  const kit = unzipSync(await kitResponse.body());
+  extractedKit = mkdtempSync(join(tmpdir(), 'bridge-offline-browser-'));
+  for (const [name, bytes] of Object.entries(kit)) {
+    assert.ok(name.startsWith('bridge-offline/') && !name.includes('..') && !name.includes('\\'));
+    const file = join(extractedKit, name);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, bytes);
+  }
+  const offlineRoot = join(extractedKit, 'bridge-offline');
+  assert.deepEqual(
+    auditOfflineKit(offlineRoot).errors,
+    [],
+    'Verify the delivered ZIP after extraction',
+  );
+  const offlineContext = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+    offline: true,
+  });
+  const offlinePage = await offlineContext.newPage();
+  offlinePage.on('request', (request) => {
+    if (new URL(request.url()).protocol !== 'file:')
+      report.offlineExternalRequests.push(request.url());
+  });
+  offlinePage.on('requestfailed', (request) => report.offlineFailedResources.push(request.url()));
+  for (const file of walk(offlineRoot).filter((path) => path.endsWith('.html'))) {
+    await offlinePage.goto(pathToFileURL(file).href);
+    assert.equal(await offlinePage.locator('h1').count(), 1, `Offline title: ${file}`);
+    assert.ok((await offlinePage.locator('main').innerText()).length > 100);
+    assert.equal(await offlinePage.locator('script:not([type="application/ld+json"])').count(), 0);
+    assert.equal(
+      await offlinePage.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1),
+      false,
+      `Offline mobile overflow: ${file}`,
+    );
+    report.offlinePagesWithoutJavaScript++;
+  }
+  assert.equal(report.offlinePagesWithoutJavaScript, routes.length);
+  await offlinePage.goto(pathToFileURL(join(offlineRoot, 'index.html')).href);
+  await offlinePage.locator('header a').filter({ hasText: 'Learn' }).click();
+  assert.equal(offlinePage.url(), pathToFileURL(join(offlineRoot, 'learn/index.html')).href);
+  await offlinePage.locator('a[href*="what-ai-can-and-cannot-do/index.html"]').first().click();
+  assert.equal(
+    offlinePage.url(),
+    pathToFileURL(join(offlineRoot, 'learn/what-ai-can-and-cannot-do/index.html')).href,
+  );
+  await offlinePage.goto(
+    pathToFileURL(join(offlineRoot, 'build/intake-summarizer/index.html')).href,
+  );
+  assert.match(
+    await offlinePage.locator('pre').first().innerText(),
+    /Summarize the administrative notes/,
+  );
+  assert.equal(
+    readFileSync(join(offlineRoot, 'downloads/bridge-facilitator-kit.pdf'))
+      .subarray(0, 5)
+      .toString(),
+    '%PDF-',
+  );
+  await offlinePage.goto(pathToFileURL(join(offlineRoot, 'downloads/index.html')).href);
+  const offlineScreenshot = join(output, 'offline-kit-mobile.png');
+  await offlinePage.screenshot({ path: offlineScreenshot, fullPage: true, animations: 'disabled' });
+  report.screenshots.push(offlineScreenshot);
+  await offlineContext.close();
+  assert.deepEqual(
+    report.offlineExternalRequests,
+    [],
+    'The extracted kit must read with no network requests',
+  );
+  assert.deepEqual(report.offlineFailedResources, [], 'Every extracted page resource must load');
   for (const [name, route, width, height] of [
     ['home-desktop', '/', 1440, 1000],
     ['home-hero', '/', 1440, 900],
@@ -246,5 +334,6 @@ try {
 } finally {
   writeFileSync(join(output, 'browser-report.json'), `${JSON.stringify(report, null, 2)}\n`);
   await browser?.close();
+  if (extractedKit) rmSync(extractedKit, { recursive: true, force: true });
   server.kill('SIGTERM');
 }

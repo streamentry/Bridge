@@ -53,7 +53,7 @@ The corrections above were inspected in source files. A successful content corre
 - The attendance calculation was checked independently: 12 + 10 + 8 = 30 bookings overall; 9 + 8 = 17 recorded attendances; 12 + 10 = 22 corresponding bookings; 17 / 22 × 100 ≈ 77.3%. Missing Wednesday attendance is not zero.
 - The 90-minute workshop agenda covers minutes 0–90 without a gap or overlap. Its reading-time estimate is explicitly different from workshop duration.
 - Internal links use the intended lesson, blueprint, playbook, and download routes. Source-level path checks supplement the rendered-site link audit; they do not verify a deployed host.
-- Every substantive entry remains `needs-human-review`. None names a fictitious reviewer. Subsequent workspace-agent prompt executions are recorded separately in [MODEL_CHECKS.md](MODEL_CHECKS.md); the tool pages distinguish that limited evidence from untested consumer configurations and bilingual translation.
+- Every substantive entry remains `needs-human-review`. None names a fictitious reviewer. Subsequent workspace-agent prompt executions are recorded separately in [MODEL_CHECKS.md](MODEL_CHECKS.md); the tool pages distinguish that limited evidence from untested consumer configurations and pending fluent human translation review.
 
 ## Primary-source verification record
 
@@ -77,7 +77,7 @@ No provider price, free-tier quota, age rule, retention setting, current model c
 | Requirement | Current state | Evidence needed to change it |
 | --- | --- | --- |
 | Human editorial reading | Pending for all 21 substantive pages | An identified human other than the author records the page revision, date, checks, and required corrections. |
-| Prompt execution | 20 recorded workspace-agent case responses; 19 accepted, one initial failure retained | See [MODEL_CHECKS.md](MODEL_CHECKS.md). Still needed: intended-tool/model identification, repeated local cases, and bilingual translation review; no field validation is inferred. |
+| Prompt execution | 34 recorded workspace-agent case responses; 32 accepted, two initial failures retained | See [MODEL_CHECKS.md](MODEL_CHECKS.md). Still needed: intended-tool/model identification, repeated local cases, and fluent human translation review; Vietnamese synthetic checks do not establish field validation. |
 | Pilot 1 | Not conducted | Voluntary observations with starters, unfinished cases, checked results, timing, access barriers, and material revision. |
 | Pilot 2 | Not conducted | The same observations after fixes, preferably with a different group and facilitator; any repeated participants disclosed. |
 | Ten-minute first useful output | Not measured | Timing from opening the starting page through a checked result, including navigation, reading, drafting, and correction. |
