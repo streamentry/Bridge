@@ -1,0 +1,67 @@
+{
+  "site": "https://streamentry.github.io/Bridge/",
+  "htmlPagesWithoutJavaScript": 33,
+  "accessibilityPages": 14,
+  "accessibilityViolations": [],
+  "viewportChecks": 27,
+  "externalRequests": [],
+  "failedResources": [],
+  "errors": [],
+  "screenshots": [
+    "/workspace/scratch/47ee7b1dadad/Bridge/test-results/offline-kit-mobile.png",
+    "/workspace/scratch/47ee7b1dadad/Bridge/test-results/home-desktop.png",
+    "/workspace/scratch/47ee7b1dadad/Bridge/test-results/home-hero.png",
+    "/workspace/scratch/47ee7b1dadad/Bridge/test-results/home-mobile.png",
+    "/workspace/scratch/47ee7b1dadad/Bridge/test-results/lesson-desktop.png",
+    "/workspace/scratch/47ee7b1dadad/Bridge/test-results/start-here-mobile.png",
+    "/workspace/scratch/47ee7b1dadad/Bridge/test-results/tools-desktop.png",
+    "/workspace/scratch/47ee7b1dadad/Bridge/test-results/lesson-sections-mobile.png"
+  ],
+  "offlinePagesWithoutJavaScript": 33,
+  "offlineExternalRequests": [],
+  "offlineFailedResources": [],
+  "articleNavigationChecks": [
+    {
+      "mode": "web without JavaScript",
+      "keyboardToggle": true,
+      "sectionAnchor": true,
+      "reviewStatusVisibleWhileClosed": true
+    },
+    {
+      "mode": "extracted kit without JavaScript or network",
+      "keyboardToggle": true,
+      "sectionAnchor": true,
+      "reviewStatusVisibleWhileClosed": true
+    }
+  ],
+  "disclosurePrintChecks": [
+    {
+      "mode": "web without JavaScript",
+      "closedContentPrints": true,
+      "screenStatePreserved": true,
+      "keyboardOpensAnswer": true
+    },
+    {
+      "mode": "extracted kit without JavaScript or network",
+      "closedContentPrints": true,
+      "screenStatePreserved": true,
+      "keyboardOpensAnswer": true
+    }
+  ],
+  "pilotRelease": {
+    "stage": "ai-reviewed-pilot",
+    "version": "0.1.3",
+    "webPages": 33,
+    "offlinePages": 33,
+    "unknownRoute": true,
+    "printModes": [
+      "web without JavaScript",
+      "extracted kit without JavaScript or network"
+    ],
+    "statusLinks": [
+      "web without JavaScript",
+      "extracted kit without JavaScript or network"
+    ]
+  },
+  "browserVersion": "158.0.8127.0"
+}

@@ -69,6 +69,15 @@ const report = {
   offlineFailedResources: [],
   articleNavigationChecks: [],
   disclosurePrintChecks: [],
+  pilotRelease: {
+    stage: SITE.releaseStage,
+    version: SITE.version,
+    webPages: 0,
+    offlinePages: 0,
+    unknownRoute: false,
+    printModes: [],
+    statusLinks: [],
+  },
 };
 const local = (path) => `${origin}${withBase(path)}`;
 const walk = (directory) =>
@@ -78,6 +87,33 @@ const walk = (directory) =>
 
 // These interactions must use native HTML: both callers disable JavaScript, and
 // one reads the extracted kit with networking disabled as well.
+async function checkPilotNotice(testedPage, mode) {
+  const notice = testedPage.locator('.release-notice');
+  assert.equal(await notice.count(), 1, `${mode}: one release notice`);
+  await expect(notice).toBeVisible();
+  await expect(notice).toHaveAttribute('data-release-stage', 'ai-reviewed-pilot');
+  await expect(notice).toHaveAttribute('data-release-version', SITE.version);
+  await expect(notice).toHaveAttribute('data-release-revision', process.env.GITHUB_SHA || 'local');
+  await expect(notice.getByText('AI-reviewed pilot', { exact: true })).toBeVisible();
+  await expect(
+    notice.getByText('Human review and community validation pending.', { exact: true }),
+  ).toBeVisible();
+}
+
+async function checkPilotStatusLink(testedPage, target, mode) {
+  const link = testedPage.locator('.release-notice').getByRole('link', {
+    name: 'Review status',
+    exact: true,
+  });
+  await expect(link).toBeVisible();
+  await link.focus();
+  await testedPage.keyboard.press('Enter');
+  await expect.poll(() => testedPage.url()).toBe(target);
+  await expect(testedPage.locator('#how-is-the-content-checked')).toBeVisible();
+  await checkPilotNotice(testedPage, mode);
+  report.pilotRelease.statusLinks.push(mode);
+}
+
 async function checkArticleNavigation(testedPage, mode) {
   const review = testedPage.locator('details').filter({
     has: testedPage.locator('summary').filter({ hasText: 'Review details' }),
@@ -136,6 +172,8 @@ async function checkClosedDisclosurePrint(testedPage, mode) {
   const answer = example.locator('blockquote');
   await expect(answer).not.toBeVisible();
   await testedPage.emulateMedia({ media: 'print' });
+  await checkPilotNotice(testedPage, `${mode} in print`);
+  report.pilotRelease.printModes.push(mode);
   await expect(answer).toBeVisible();
   await expect(answer).toContainText('The room has not been confirmed yet.');
   assert.equal(
@@ -222,11 +260,20 @@ try {
       () => document.documentElement.scrollWidth > window.innerWidth + 1,
     );
     assert.equal(overflow, false, `Mobile overflow without JS: ${route}`);
+    await checkPilotNotice(plainPage, `web ${route} without JavaScript`);
+    report.pilotRelease.webPages++;
     report.htmlPagesWithoutJavaScript++;
   }
   const missing = await plainPage.goto(local('/this-page-does-not-exist/'));
   assert.equal(missing.status(), 404, 'Unknown routes must return a real HTTP404');
   assert.match(await plainPage.locator('h1').innerText(), /next step/);
+  await checkPilotNotice(plainPage, 'unknown web route without JavaScript');
+  report.pilotRelease.unknownRoute = true;
+  await checkPilotStatusLink(
+    plainPage,
+    local('/about/#how-is-the-content-checked'),
+    'web without JavaScript',
+  );
   await plainPage.goto(local('/learn/what-ai-can-and-cannot-do/'));
   await checkArticleNavigation(plainPage, 'web without JavaScript');
   await plainPage.goto(local('/start-here/'));
@@ -337,6 +384,12 @@ try {
     [],
     'Verify the delivered ZIP after extraction',
   );
+  const offlineManifest = JSON.parse(
+    readFileSync(join(offlineRoot, 'offline-manifest.json'), 'utf8'),
+  );
+  assert.equal(offlineManifest.version, SITE.version);
+  assert.equal(offlineManifest.releaseStage, 'ai-reviewed-pilot');
+  assert.equal(offlineManifest.reviewStatus, 'Human review and community validation pending.');
   const offlineContext = await browser.newContext({
     javaScriptEnabled: false,
     viewport: { width: 390, height: 844 },
@@ -358,6 +411,8 @@ try {
       false,
       `Offline mobile overflow: ${file}`,
     );
+    await checkPilotNotice(offlinePage, `saved ${relative(offlineRoot, file)} without JavaScript`);
+    report.pilotRelease.offlinePages++;
     report.offlinePagesWithoutJavaScript++;
   }
   assert.equal(report.offlinePagesWithoutJavaScript, routes.length);
@@ -370,6 +425,11 @@ try {
     pathToFileURL(join(offlineRoot, 'learn/what-ai-can-and-cannot-do/index.html')).href,
   );
   await checkArticleNavigation(offlinePage, 'extracted kit without JavaScript or network');
+  await checkPilotStatusLink(
+    offlinePage,
+    `${pathToFileURL(join(offlineRoot, 'about/index.html')).href}#how-is-the-content-checked`,
+    'extracted kit without JavaScript or network',
+  );
   await offlinePage.goto(pathToFileURL(join(offlineRoot, 'start-here/index.html')).href);
   await checkClosedDisclosurePrint(offlinePage, 'extracted kit without JavaScript or network');
   await offlinePage.goto(

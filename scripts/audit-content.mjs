@@ -86,7 +86,8 @@ export function auditContent({
     }
   }
 
-  const published = entries.filter((entry) => !entry.data.draft);
+  // Match the schema's draft-by-default behavior: publication requires an explicit opt-in.
+  const published = entries.filter((entry) => entry.data.draft === false);
   // Warn, never fail: an aging date needs a human re-check, not a blocked build.
   for (const entry of published) {
     const verified = dateOnly(entry.data.lastVerified);

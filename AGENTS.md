@@ -10,8 +10,11 @@ Make practical AI capability portable for communities (organizers, teachers, lib
 2. **Zero budget & no lock-in:** Every exercise must include a free-tier or no-API/paper alternative. Name exact models tested and record `lastVerified` dates.
 3. **Privacy by default:** Every tool blueprint must prominently include a **privacy risk level + redaction checklist**. Never add user accounts, analytics/tracking, cookies, hosted user data, or custom LLM backends.
 4. **Answer-first GEO/SEO:** First 40–60 words directly answer the core question; use question-shaped headings where helpful, visible Q&A blocks, human bylines, and zero AI-hype or news churn.
-5. **Draft vs. published boundary:** Keep unreviewed new lessons/blueprints marked `draft: true` until human editorial review approves removal. Never invent facilitator testimonials, workshop counts, or model verification checks.
+5. **Draft vs. published boundary:** New unreviewed lessons/blueprints default to `draft: true`. Removal requires recorded human review, or recorded AI-assisted editorial review and deliberate maintainer inclusion in an authorized AI-reviewed pilot. Keep `reviewStatus: needs-human-review` until actual human-review evidence exists. Never invent facilitator testimonials, workshop counts, or model verification checks.
 6. **Visual-first low-text chrome:** Follow `DESIGN.md` and reuse `src/components/Icon.astro` rather than adding paragraphs to navigation or cards.
+
+## Current Publication Policy
+The 13 December 2026 release decision authorizes **v0.1.3 as an AI-reviewed pilot** after automated checks and recorded AI-assisted review, with **human review and community validation visibly pending** on the site and in offline exports. This supersedes the original brief's human-before-publication requirement for this pilot only. Human reviews and two recorded local pilots remain requirements for a human-reviewed, field-validated launch. Follow [docs/VALIDATION.md](docs/VALIDATION.md); preserve the original brief and historical evidence.
 
 ## Verification
 Before merging any change:

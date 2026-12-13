@@ -4,11 +4,11 @@
 
 No learner accounts. No application analytics. No hosted prompts or personal records. All essential content is static HTML and works without JavaScript.
 
-![Bridge’s homepage with icon navigation, a short introduction, and a fictional invitation example.](docs/screenshots/v0.1.2/home-hero.png)
+![Bridge’s AI-reviewed pilot homepage with pending human and community validation, icon navigation, and a fictional invitation example.](docs/screenshots/v0.1.3/home-hero.png)
 
 ## Project status
 
-The **v0.1.2 implementation candidate** contains the software and editorial scope from the [original project brief](PROJECT_BRIEF.md), a full offline reading kit, recorded prompt checks, and a more visual interface with shorter labels. It is ready for review and local trials; it is **not yet a human-reviewed, field-validated public launch**.
+The **v0.1.3 AI-reviewed pilot** contains the software and editorial scope from the [original project brief](PROJECT_BRIEF.md), a full offline reading kit, recorded prompt checks, and an icon-led interface. **Human review and community validation remain pending.** Publication is authorized under the [13 December 2026 pilot release decision](docs/VALIDATION.md#authorized-ai-reviewed-pilot-publication); technical checks and AI-assisted review do not establish human approval or real-world outcomes.
 
 | Deliverable | Status |
 | --- | --- |
@@ -21,15 +21,15 @@ The **v0.1.2 implementation candidate** contains the software and editorial scop
 | Sitemap, RSS, canonicals, JSON-LD, generated `llms.txt`, Markdown companions | Implemented and audited at build time |
 | Content graph, publishing regression checks, browser checks, CI | Included |
 | Human editorial review and two local pilots | Pending; never inferred from passing tests |
-| Production hosting and deployed-host verification | Pending; publishing workflow is manual |
+| Production hosting | GitHub Pages publishes checked `main` revisions; each deployment needs live-host verification |
 
-Read [the latest technical verification](docs/VERIFICATION-0.1.2.md), [initial verification](docs/VERIFICATION.md), [launch validation record](docs/VALIDATION.md), [recorded model checks](docs/MODEL_CHECKS.md), and [AI-assisted editorial review](docs/EDITORIAL_REVIEW.md) for the evidence and remaining work. The brief's six-month adoption and completion targets are goals, not reported results.
+Read [the latest technical verification](docs/VERIFICATION-0.1.3.md), [initial verification](docs/VERIFICATION.md), [launch validation record](docs/VALIDATION.md), [recorded model checks](docs/MODEL_CHECKS.md), and [AI-assisted editorial review](docs/EDITORIAL_REVIEW.md) for the evidence and remaining work. The original human-before-publication requirement is superseded for this explicitly labeled pilot. Human reviews and two actual local pilots remain requirements for a human-reviewed, field-validated launch. The brief's six-month adoption and completion targets are goals, not reported results.
 
 ## Use the complete kit without installing anything
 
-Download the [v0.1.2 offline pilot kit](releases/bridge-offline-kit-v0.1.2.zip), extract the entire ZIP, and open **`bridge-offline/index.html`** in a browser. Keep the complete folder together when sharing it. All lessons, blueprints, community guides, workshop slides, editable templates, PDFs, and recorded model checks are included. External sources are marked online and still need internet.
+Download the [v0.1.3 AI-reviewed offline pilot kit](releases/bridge-offline-kit-v0.1.3.zip), extract the entire ZIP, and open **`bridge-offline/index.html`** in a browser. Keep the complete folder together when sharing it. All lessons, blueprints, community guides, workshop slides, editable templates, PDFs, and recorded model checks are included. External sources are marked online and still need internet.
 
-No Node installation, local server, JavaScript, model account, or internet connection is needed to read the extracted kit. Select prompt text to copy it; use the browser's Print command. Some mobile file viewers restrict local HTML navigation; the PDFs and Markdown files provide an alternative. The kit preserves pending human-review labels and does not establish that a local pilot happened. See [offline instructions and integrity checks](docs/OFFLINE.md) and the [archive checksum](releases/bridge-offline-kit-v0.1.2.zip.sha256).
+No Node installation, local server, JavaScript, model account, or internet connection is needed to read the extracted kit. Select prompt text to copy it; use the browser's Print command. Some mobile file viewers restrict local HTML navigation; the PDFs and Markdown files provide an alternative. The kit preserves pending human-review and community-validation labels; it does not establish that a local pilot happened. See [offline instructions and integrity checks](docs/OFFLINE.md) and the [archive checksum](releases/bridge-offline-kit-v0.1.3.zip.sha256).
 
 ## Run locally
 
@@ -42,7 +42,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://localhost:4321/Bridge/**. The default configuration matches the intended GitHub Pages project path, `https://streamentry.github.io/Bridge/`. That address is a deployment target, not a claim that a production site is live.
+Open **http://localhost:4321/Bridge/**. The default configuration matches the GitHub Pages address, [https://streamentry.github.io/Bridge/](https://streamentry.github.io/Bridge/). Check the [release verification record](docs/VERIFICATION-0.1.3.md) for the published revision and observed host checks.
 
 For a different domain or path, set the full URL explicitly before each command:
 
@@ -104,13 +104,13 @@ Every lesson includes an answer-first opening, a fictional example, a timed exer
 ### Editorial changes
 
 1. Edit the relevant Markdown source and its version/date honestly.
-2. Keep `draft: true` for material that should not enter pages, navigation, feeds, or exports.
+2. New unreviewed lessons and blueprints default to `draft: true`, excluding them from pages, navigation, feeds, and exports. Remove it only after recorded human review, or recorded AI-assisted editorial review and deliberate maintainer inclusion in an authorized pilot.
 3. Preserve the fictional-data labels and distinguish reference examples from actual recorded outputs.
 4. A `lastVerified` date is an editorial-check date, not proof of model reliability or a local pilot.
 5. Record a real human review before changing `reviewStatus` to `human-reviewed`. The audit requires a distinct `reviewer` and a `reviewEvidence` URL.
 6. Update the changelog, rerun the relevant checks, and review the rendered page.
 
-The initial collection remains `needs-human-review`. Automated checks and model-generated reviews do not satisfy the original brief's human editorial requirement.
+The initial collection remains `needs-human-review`. The pilot publication decision permits release with that status visible; it does not satisfy the original brief's human editorial requirement or permit unchecked drafts to enter the pilot.
 
 ## Offline and printable materials
 
@@ -133,13 +133,13 @@ The output is ordinary static files. No database, API keys, server runtime, or p
 
 ### GitHub Pages
 
-1. Complete the human review and local-validation checklist in [docs/VALIDATION.md](docs/VALIDATION.md).
-2. In repository settings, select **Pages → Source → GitHub Actions**. The current connector may not have administration permission to do this.
+1. Follow the [AI-reviewed pilot publication checklist](docs/VALIDATION.md#authorized-ai-reviewed-pilot-publication), retaining visible pending-review labels and recorded evidence.
+2. For a new repository, select **Pages → Source → GitHub Actions** in repository settings. This is already configured for `streamentry/Bridge`.
 3. If needed, configure a repository `SITE_URL` variable for the full custom domain/path. Otherwise the workflow uses the Pages URL returned by GitHub.
-4. Run **Publish Bridge to GitHub Pages** manually from `main`, after the recorded checks are complete.
-5. Verify HTTPS, a deep lesson URL, an unknown URL's HTTP404, downloads, feed, and sitemap at the deployed host.
+4. Merge the reviewed candidate into `main`. **Publish Bridge to GitHub Pages** runs on pushes to `main` and can also be started manually from `main`; its checks must pass before deployment.
+5. Record the deployed revision and verify HTTPS, visible pilot status, a deep lesson URL, an unknown URL's HTTP404, downloads, feed, and sitemap at the deployed host.
 
-CI verifies repository, custom-domain, and nested-path configurations and keeps artifacts for inspection. It does not publish on pushes or pull requests. The manual publish workflow preserves the original brief's editorial and pilot gate.
+`Verify Bridge` checks repository, custom-domain, and nested-path configurations and preserves artifacts. The separate Pages workflow publishes `main` after content, type, regression, build, and browser checks, then verifies the deployed host. Pull requests do not publish. Human review and community validation remain pending until their evidence is recorded, even after a successful deployment.
 
 A `robots.txt` under `/Bridge/` does **not** control crawling of `streamentry.github.io`: crawlers read the origin-root `/robots.txt`. Configure that root file or use a dedicated domain if the declared training-crawler preference is important. Do not treat robots rules as privacy or access control.
 
@@ -163,7 +163,7 @@ releases/                   Versioned offline pilot ZIP and checksum
 scripts/                    Content/output audits and asset generators
 tests/                      Publishing, offline, and browser verification
 docs/                       Editorial, technical, and launch evidence
-.github/workflows/          CI and manual Pages publication
+.github/workflows/          CI and checked Pages publication from main
 ```
 
 ## Contribute and correct

@@ -5,9 +5,9 @@ locale: en
 translationKey: run-a-pilot
 author: Bridge contributors
 reviewStatus: needs-human-review
-lastVerified: 2026-12-12
+lastVerified: 2026-12-13
 published: 2026-12-12
-version: "0.1.0"
+version: "0.1.1"
 draft: false
 audience:
   - "Pilot hosts"
@@ -62,7 +62,7 @@ Record unfinished attempts as unfinished, not zero minutes and not silently excl
 
 ## What threshold should guide the first decision?
 
-Bridge proposes this provisional release-readiness rule for each small pilot: at least 80% of recorded starters complete and verify the task, and at least 80% reach a checked useful result within ten minutes. For each target, use a required count of `ceil(0.8 × recorded starters)`: multiply the starter count by 0.8 and round up. Five starters require four successes; six require five. With zero recorded starters, the pilot is unassessed, never a pass. Choose the rule before testing and treat it as a usability target, not an estimate of success in the wider population.
+Bridge proposes this provisional community-validation rule for each small pilot: at least 80% of recorded starters complete and verify the task, and at least 80% reach a checked useful result within ten minutes. For each target, use a required count of `ceil(0.8 × recorded starters)`: multiply the starter count by 0.8 and round up. Five starters require four successes; six require five. With zero recorded starters, the pilot is unassessed, never a pass. Choose the rule before testing and treat it as a usability target, not an estimate of success in the wider population.
 
 Any serious privacy incident, consequential unsupported claim that escapes the review process, or inaccessible core task blocks progression until addressed. Averages cannot cancel those failures. Human editorial review remains a separate requirement from participant testing.
 

@@ -1,9 +1,10 @@
 # Versioned offline pilot kits
 
-These archives are saved reading copies for review and local pilot preparation. They are **not** announcements of a human-reviewed public launch or completed community validation.
+The latest archive is an **AI-reviewed pilot** for reading and local use. **Human review and community validation remain pending.** Earlier archives preserve their original candidate status. The [current publication policy](../docs/VALIDATION.md) distinguishes pilot publication from human-reviewed, field-validated launch claims.
 
 | Version | Download | Integrity | Evidence |
 | --- | --- | --- | --- |
+| 0.1.3 | [AI-reviewed offline pilot](bridge-offline-kit-v0.1.3.zip) | [SHA-256](bridge-offline-kit-v0.1.3.zip.sha256) | [Verification](../docs/VERIFICATION-0.1.3.md) |
 | 0.1.2 | [Complete offline kit](bridge-offline-kit-v0.1.2.zip) | [SHA-256](bridge-offline-kit-v0.1.2.zip.sha256) | [Verification](../docs/VERIFICATION-0.1.2.md) |
 | 0.1.1 | [Complete offline kit](bridge-offline-kit-v0.1.1.zip) | [SHA-256](bridge-offline-kit-v0.1.1.zip.sha256) | [Verification](../docs/VERIFICATION-0.1.1.md) |
 

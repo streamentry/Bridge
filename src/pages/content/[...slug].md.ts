@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { absoluteUrl } from '../../lib/site';
+import { SITE, absoluteUrl } from '../../lib/site';
 import { contentPath, isoDate } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -29,7 +29,7 @@ export const GET: APIRoute = ({ props }) => {
       ? `Human reviewer: ${entry.data.reviewer}. Evidence: ${entry.data.reviewEvidence}.`
       : 'AI-assisted editorial check. Human review pending.';
   return new Response(
-    `# ${entry.data.title}\n\n${entry.data.description}\n\nCanonical: ${canonical}\nAuthor: ${entry.data.author}\nVersion: ${entry.data.version}\nLast verified: ${isoDate(entry.data.lastVerified)}\n${provenance}\nLicense: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)\n\n---\n\n${body}\n`,
+    `# ${entry.data.title}\n\n${entry.data.description}\n\nRelease: AI-reviewed pilot v${SITE.version}. Human review and community validation pending.\nCanonical: ${canonical}\nAuthor: ${entry.data.author}\nVersion: ${entry.data.version}\nLast verified: ${isoDate(entry.data.lastVerified)}\n${provenance}\nLicense: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)\n\n---\n\n${body}\n`,
     { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } },
   );
 };
