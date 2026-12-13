@@ -17,6 +17,7 @@ This release's code and policy received AI-assisted cross-review. That review id
 - About, changelog, contributor instructions, and publication policy distinguish this authorized pilot from later human and community validation.
 - New content without a `draft` flag now defaults to draft in both the content schema and raw content audit. The existing 21 deliberately included guides keep `draft: false` and their pending review status.
 - The local-pilot guide's provisional rule is now named a **community-validation rule**. Its thresholds, denominators, zero-participant handling, and serious-incident stop rule are unchanged; that guide's own version is 0.1.1.
+- Native keyboard focus and section jumps are immediate, including in saved files. The full-heading viewport assertion remains in the browser check, with geometry and a screenshot recorded if it fails.
 - GitHub Pages builds one configured HTTPS address, checks the actual publication artifact in a browser, publishes that artifact, and checks the deployed host. The downloaded ZIP must match both its published checksum and the exact archive digest from the tested build.
 
 ## Observed local verification
@@ -37,7 +38,11 @@ This release's code and policy received AI-assisted cross-review. That review id
 
 The saved [browser report](browser-report-0.1.3.json) records the actual observations and browser version. Local execution used Node **24.24.0**, npm **11.21.3**, Playwright **1.66.0**, and Chromium **158.0.8127.0**. The workspace's Playwright CDN download returned HTTP403, so the local run selected the compatible Chromium binary through the supported `CHROMIUM_PATH` option. GitHub CI independently installs Playwright's own Chromium; its results belong to the corresponding workflow run.
 
-The complete verification command passed before the final deployment-check addition; the full regression suite was rerun afterward and passed all 81 tests. That addition changes the workflow/audit only, not the browser-tested site or archive.
+### Initial CI feedback
+
+The [first PR browser job](https://github.com/streamentry/Bridge/actions/runs/49055161078/job/150893497122) used Chromium **160.0.8195.19**. It passed page reading, all 66 release notices, and the 14 accessibility scans, then failed the extracted kit's keyboard section-link check: the fragment updated, but the target heading did not settle fully inside the viewport. The [initial CI report](browser-report-0.1.3-initial-ci.json) preserves that failure.
+
+The correction removes optional global smooth scrolling from the actual site and offline kit so native focus and fragment jumps complete immediately. A timing interaction between consecutive focus/scroll actions was the leading explanation, not a proven browser-internals diagnosis. The original full-heading visibility assertion remains unchanged; any further failure now records geometry and a screenshot. The complete local verification and browser suite were rerun after this correction and passed; the table above reflects that rerun. Publication remains gated on a successful independent CI rerun.
 
 ### Visual evidence
 
@@ -51,8 +56,8 @@ The desktop homepage, mobile homepage, and extracted offline downloads page were
 
 - [AI-reviewed offline pilot v0.1.3](../releases/bridge-offline-kit-v0.1.3.zip)
 - [SHA-256 checksum](../releases/bridge-offline-kit-v0.1.3.zip.sha256)
-- **518,868 bytes**, 76 files, including 33 HTML pages.
-- SHA-256: `35708d65ac6f45884cec7ecc2cfde56569ec4f0a5405385bdec645d8fe6f6f4a`
+- **518,878 bytes**, 76 files, including 33 HTML pages.
+- SHA-256: `73aa55daca47418ffc32f1027bd2aa9a1d9790f958634e0fb13afefee39a8b99`
 
 Extract the entire archive and open **bridge-offline/index.html**. No installation, account, local server, JavaScript, or internet connection is required to read it. External references still need internet.
 

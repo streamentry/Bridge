@@ -1,0 +1,46 @@
+{
+  "site": "https://streamentry.github.io/Bridge/",
+  "htmlPagesWithoutJavaScript": 33,
+  "accessibilityPages": 14,
+  "accessibilityViolations": [],
+  "viewportChecks": 27,
+  "externalRequests": [],
+  "failedResources": [],
+  "errors": [
+    "expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+  ],
+  "screenshots": [],
+  "offlinePagesWithoutJavaScript": 33,
+  "offlineExternalRequests": [],
+  "offlineFailedResources": [],
+  "articleNavigationChecks": [
+    {
+      "mode": "web without JavaScript",
+      "keyboardToggle": true,
+      "sectionAnchor": true,
+      "reviewStatusVisibleWhileClosed": true
+    }
+  ],
+  "disclosurePrintChecks": [
+    {
+      "mode": "web without JavaScript",
+      "closedContentPrints": true,
+      "screenStatePreserved": true,
+      "keyboardOpensAnswer": true
+    }
+  ],
+  "pilotRelease": {
+    "stage": "ai-reviewed-pilot",
+    "version": "0.1.3",
+    "webPages": 33,
+    "offlinePages": 33,
+    "unknownRoute": true,
+    "printModes": [
+      "web without JavaScript"
+    ],
+    "statusLinks": [
+      "web without JavaScript"
+    ]
+  },
+  "browserVersion": "160.0.8195.19"
+}

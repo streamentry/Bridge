@@ -149,14 +149,35 @@ async function checkArticleNavigation(testedPage, mode) {
   await firstSection.focus();
   await testedPage.keyboard.press('Enter');
   await expect.poll(() => new URL(testedPage.url()).hash).toBe(fragment);
-  await expect
-    .poll(() =>
-      heading.evaluate((element) => {
-        const box = element.getBoundingClientRect();
-        return box.top >= 0 && box.bottom <= window.innerHeight;
-      }),
-    )
-    .toBe(true);
+  try {
+    await expect
+      .poll(() =>
+        heading.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          return box.top >= 0 && box.bottom <= window.innerHeight;
+        }),
+      )
+      .toBe(true);
+  } catch (error) {
+    const diagnostic = await heading.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      return {
+        href: location.href,
+        scrollY,
+        viewportHeight: innerHeight,
+        headingTop: box.top,
+        headingBottom: box.bottom,
+        focused: document.activeElement?.outerHTML,
+        scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+      };
+    });
+    console.error(JSON.stringify({ mode, fragment, navigationFailure: diagnostic }, null, 2));
+    await testedPage.screenshot({
+      path: join(output, `navigation-failure-${mode.startsWith('web') ? 'web' : 'offline'}.png`),
+      fullPage: false,
+    });
+    throw error;
+  }
   report.articleNavigationChecks.push({
     mode,
     keyboardToggle: true,
