@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { load } from 'cheerio';
 import { auditOfflineKit, exportOfflineKit } from '../scripts/offline-export.mjs';
+import { SITE } from '../config/site.mjs';
 
 function fixture(t, sourceSite = 'https://example.test/Bridge/') {
   const root = mkdtempSync(join(tmpdir(), 'bridge-offline-test-'));
@@ -108,6 +109,42 @@ for (const site of [
     assert.deepEqual(auditOfflineKit(f.outputDirectory).errors, []);
   });
 }
+
+test('the pilot notice, pending status, and review link survive a standalone export', (t) => {
+  const f = fixture(t);
+  const status = 'Human review and community validation pending.';
+  const notice = `<aside class="release-notice" data-release-stage="ai-reviewed-pilot" data-release-version="${SITE.version}" data-release-revision="test-revision"><strong>AI-reviewed pilot</strong><p>${status}</p><a href="/Bridge/about/#how-is-the-content-checked">Review status</a></aside>`;
+  for (const file of ['index.html', 'learn/first/index.html']) {
+    const source = readFileSync(join(f.sourceDirectory, file), 'utf8');
+    f.write(file, source.replace('<main', `${notice}<main`));
+  }
+  f.write(
+    'about/index.html',
+    `<!doctype html><html lang="en"><head><link rel="canonical" href="${f.sourceSite}about/"></head><body><main><h1>About this pilot</h1><h2 id="how-is-the-content-checked">How is the content checked?</h2><p>${status}</p></main></body></html>`,
+  );
+  f.export();
+  for (const [file, target] of [
+    ['index.html', 'about/index.html#how-is-the-content-checked'],
+    ['learn/first/index.html', '../../about/index.html#how-is-the-content-checked'],
+  ]) {
+    const page = load(f.read(file));
+    const saved = page('.release-notice');
+    assert.equal(saved.length, 1);
+    assert.equal(saved.attr('data-release-stage'), 'ai-reviewed-pilot');
+    assert.equal(saved.attr('data-release-version'), SITE.version);
+    assert.equal(saved.attr('data-release-revision'), 'test-revision');
+    assert.equal(saved.find('strong').text(), 'AI-reviewed pilot');
+    assert.equal(saved.find('p').text(), status);
+    assert.equal(saved.find('a').attr('href'), target);
+    assert.equal(saved.find('a').attr('data-offline-external'), undefined);
+    assert.equal(page('script:not([type="application/ld+json"])').length, 0);
+  }
+  const manifest = JSON.parse(f.read('offline-manifest.json'));
+  assert.equal(manifest.version, SITE.version);
+  assert.equal(manifest.releaseStage, 'ai-reviewed-pilot');
+  assert.equal(manifest.reviewStatus, status);
+  assert.deepEqual(auditOfflineKit(f.outputDirectory).errors, []);
+});
 
 test('outer archive and checksum are omitted even if an older build contains them', (t) => {
   const f = fixture(t);

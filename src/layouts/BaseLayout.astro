@@ -4,7 +4,8 @@ import Schema from '../components/Schema.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SkipLink from '../components/SkipLink.astro';
-import { withBase } from '../lib/site';
+import Icon from '../components/Icon.astro';
+import { SITE, withBase } from '../lib/site';
 import { webPage, type Schema as SchemaType } from '../lib/schema';
 import '../styles/global.css';
 import '../styles/prose.css';
@@ -45,6 +46,25 @@ const {
   <body>
     <SkipLink />
     <Header />
+    <aside
+      class="release-notice"
+      aria-label="Release status"
+      data-release-stage={SITE.releaseStage}
+      data-release-version={SITE.version}
+      data-release-revision={process.env.GITHUB_SHA || 'local'}
+    >
+      <div class="container release-notice-inner">
+        <strong class="icon-label">
+          <Icon name="info" size={18} />
+          AI-reviewed pilot
+        </strong>
+        <span>Human review and community validation pending.</span>
+        <a class="icon-label" href={withBase('/about/#how-is-the-content-checked')}>
+          Review status
+          <Icon name="arrow" size={16} />
+        </a>
+      </div>
+    </aside>
     <main id="main" tabindex="-1" class={mainClass}>
       <slot />
     </main>

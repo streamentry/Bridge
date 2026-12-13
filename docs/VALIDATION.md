@@ -1,6 +1,6 @@
-# Bridge v0.1 validation and launch record
+# Bridge validation and release policy
 
-Bridge's implementation can be checked automatically. Its usefulness and safety in a local workshop need observation. A passing build does not establish learner outcomes, live-model reliability, human editorial approval, or a successful deployment.
+**Current release: v0.1.3 AI-reviewed pilot. Human review and community validation are pending.** The [authorized pilot policy](#authorized-ai-reviewed-pilot-publication) permits publication with those limits visible. A passing build does not establish learner outcomes, live-model reliability, human editorial approval, or a successful deployment.
 
 ## What the automated gates check
 
@@ -11,11 +11,13 @@ npm ci
 npm run check
 npm test
 npm run build
+npx playwright install chromium
+npm run test:browser
 ```
 
 `npm run build` first checks content completeness, unique lesson order, prerequisites and cycles, metadata, dates, and review provenance. It then produces static HTML and runs the publishing audit. The audit parses the rendered HTML rather than assuming a particular attribute order. It rejects missing or duplicate titles, descriptions, canonicals, headings, malformed or duplicate JSON-LD entities, broken internal links and anchors, missing assets, incorrect Open Graph dimensions, sitemap/feed drift, search crawler blocking, draft leakage, and missing Markdown companions. It requires both PDF downloads and checks linked PDFs for a PDF header and end marker; those checks do not replace a visual or accessibility review. It makes no request to third-party websites.
 
-The regression suite deliberately damages generated-site fixtures to prove these checks fail when they should. It tests root, repository, and nested deployment paths. The CI workflow builds all three URL configurations. Generated artifacts are available for review; a CI run does not publish them.
+The regression suite deliberately damages generated-site fixtures to prove these checks fail when they should. It tests root, repository, and nested deployment paths. The `Verify Bridge` CI workflow builds all three URL configurations and preserves artifacts for review. The separate Pages workflow publishes checked `main` revisions.
 
 The separate CI browser job waits for those checks, builds the default site, installs the browser version expected by Playwright, and runs `npm run test:browser`. It has a 15-minute timeout and preserves available reports/screenshots even after a failure. A blocked browser download fails that job; it is not treated as a successful browser test. Browser reports record the actual browser version so a local fallback run can be distinguished from the CI browser run.
 
@@ -34,7 +36,7 @@ SITE_URL=https://example.test/community/bridge/ npm run build
 
 Rebuild with the intended production `SITE_URL` before publishing. `example.test` is a local test configuration, never a production address.
 
-## Editorial review: not yet completed
+## Human editorial review: pending
 
 The first content set is AI-assisted and explicitly marked `needs-human-review`. A `lastVerified` date records the editorial check described on the page; it is not evidence of a live-model test or a human review. The content audit warns (without failing the build) when a published page's `lastVerified` date is more than 90 days old, so stale pages surface in build logs for a human re-check.
 
@@ -70,7 +72,7 @@ Run at least these checks:
 
 A prompt instruction cannot guarantee a model's behavior. People retain responsibility for comparing every final output with its source and for approving any message that will be sent.
 
-## Two local pilots: not yet completed
+## Two local pilots: pending
 
 Use the [pilot guide](../src/content/playbook/run-a-pilot.md) to run two sessions. Obtain voluntary consent, offer paper participation, and collect the minimum observations needed. Do not put learner names, private prompts, or identifying case details in public issues.
 
@@ -83,30 +85,49 @@ Record aggregate evidence separately for each pilot:
 
 Distinguish completion among attendees from completion among people who started, and disclose missing follow-up. Small pilots are usability evidence, not a population estimate. The six-month targets in the project brief remain targets until observed.
 
-## Publication checklist
+## Authorized AI-reviewed pilot publication
 
-- [ ] Human reviews are recorded for the substantive pages.
-- [ ] Two local pilots are recorded, with the most consequential friction points fixed or explicitly accepted.
+**Release decision — 13 December 2026:** publish the current candidate as an explicitly labeled **AI-reviewed pilot**, keeping **human review and community validation visibly pending**. This decision supersedes the human-before-publication requirement in the original [project brief](../PROJECT_BRIEF.md), including its page definition of done and pre-launch pilot sequence, for this pilot. The original brief and historical verification reports remain unchanged. The requirements below still apply before claiming a human-reviewed, field-validated launch.
+
+“AI-reviewed” refers to the recorded [AI-assisted editorial review](EDITORIAL_REVIEW.md) and limited [synthetic model checks](MODEL_CHECKS.md). It is not human approval, a model reliability certification, or evidence that a community session took place. All 21 substantive pages retain `reviewStatus: needs-human-review` until genuine human-review evidence exists.
+
+New unreviewed lessons and blueprints default to `draft: true`. Deliberate maintainer inclusion in an authorized pilot requires recorded AI-assisted editorial review; actual human review is the other route to publication. Pilot authorization does not permit arbitrary unchecked drafts to appear in the site, feed, or offline kit.
+
+For each pilot publication, record these checks in the versioned verification report:
+
+- [ ] AI-assisted editorial review and known limitations are linked from the release record.
+- [ ] The site and offline kit identify the release as **AI-reviewed pilot**, with **human review pending** and **community validation pending** visible.
 - [ ] The blueprints show their actual model-test status; untested workflows are not described as validated.
-- [ ] Final checks run against the exact revision to publish.
+- [ ] `npm run verify` and `npm run test:browser` pass for the revision to publish, without weakening audits.
 - [ ] The production `SITE_URL` matches the host and base path.
-- [ ] GitHub Pages is enabled with **GitHub Actions** as its source, or an equivalent static host is configured.
-- [ ] A named maintainer accepts correction reports through the repository issue tracker.
+- [ ] The configured static host publishes the intended artifact, and the deployed revision and host-check results are recorded.
+- [ ] The public correction and workshop-report forms are linked without requesting identifying participant data.
 
-The `Publish Bridge to GitHub Pages` workflow is manual. Run it from `main` after completing this checklist and select the review confirmation. It builds the current revision, reruns checks, and uploads only `dist/`. Configure an optional repository variable `SITE_URL` if using a custom domain; otherwise it uses the address returned by GitHub Pages.
+The `Publish Bridge to GitHub Pages` workflow runs on pushes to `main` and supports manual dispatch from `main`. GitHub Pages is already configured to use **GitHub Actions** for this repository. The workflow builds the revision, runs content, type, regression, build, and browser checks, uploads only `dist/`, deploys, and checks the actual host. A successful earlier deployment does not verify a later revision. Configure an optional repository variable `SITE_URL` for a custom domain; otherwise the workflow uses the address returned by GitHub Pages. See [v0.1.3 verification](VERIFICATION-0.1.3.md) for release-specific evidence.
+
+## Requirements for a human-reviewed, field-validated launch
+
+- [ ] An identified human other than the author records the substantive-page reviews described above.
+- [ ] Two real local pilots are recorded with aggregate observations and clear denominators.
+- [ ] Their most consequential friction points are fixed or explicitly accepted with reasons.
+- [ ] A named maintainer accepts responsibility for correction reports through the repository issue tracker.
+- [ ] Release claims match the observed evidence, including any remaining provider, translation, or audience limitations.
+
+These requirements remain pending. Publishing the AI-reviewed pilot completes a publication step, not the project's community-impact mission. Remove pending labels only when corresponding evidence exists; never infer validation from deployment, downloads, or passing tests.
 
 ## Verify the deployed host
 
 These checks require an actual deployment and cannot be established by inspecting `dist/` alone:
 
 - [ ] The home page and one deep lesson URL load over HTTPS.
+- [ ] The published revision identifies itself as **v0.1.3 AI-reviewed pilot**, with human review and community validation pending; its offline ZIP agrees.
 - [ ] An unknown URL returns HTTP 404 rather than a successful response with an error message.
 - [ ] CSS, image, Markdown, PDF, RSS, sitemap, and robots URLs work at the production base path.
 - [ ] The host serves the intended `robots.txt`. On a GitHub Pages project subpath, crawlers read robots rules at the origin root; a file under `/Bridge/robots.txt` cannot set policy for `streamentry.github.io`. Arrange origin-level rules separately if that policy matters, or use a dedicated domain.
 - [ ] The host's access logging and retention behavior agree with the privacy notice. Bridge itself has no analytics, but the host can process request data.
 - [ ] JSON-LD is tested with an external validator; valid structured data does not promise a rich result or an AI citation.
 
-Submit a sitemap or announce the project only after the deployed URLs have been verified. Do not claim search visibility, community adoption, or user outcomes from source code or a green CI result.
+Record the checked revision, live URL, workflow run, and results in the release verification record. Host privacy review and external structured-data validation remain separate from automated URL checks. Submit a sitemap or announce the project only after the deployed URLs have been verified, retaining the pilot label. Do not claim search visibility, community adoption, or user outcomes from source code or a green CI result.
 
 ## Sources for the implementation workflow
 

@@ -11,8 +11,11 @@ Thank you for helping make practical AI skills accessible, private, and offline-
 - Keep every page readable with **zero JavaScript** and printable on paper.
 - Include a **free-tier or paper alternative** for every exercise.
 - Include a **privacy risk level and redaction checklist** on every tool blueprint.
-- Keep new unreviewed content marked `draft: true` until maintainer editorial review.
+- Keep new unreviewed content marked `draft: true`. A maintainer may include it in an authorized pilot after recorded AI-assisted editorial review, or publish it after recorded human review. AI review never changes `reviewStatus` to `human-reviewed`.
 - Do not add user accounts, analytics, tracking scripts, or third-party fonts/CDNs.
+
+## Pilot Release Status
+The current release is an **AI-reviewed pilot**. Human review and community validation remain pending, including in offline copies. The [publication policy](docs/VALIDATION.md#authorized-ai-reviewed-pilot-publication) permits this pilot after technical checks and AI-assisted review; a human-reviewed, field-validated launch still requires actual human reviews and two documented local pilots. Preserve these distinctions in content and release notes.
 
 ## Verification
 Run locally (Node `^22.13.0 || >=24.0.0`):

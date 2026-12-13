@@ -85,6 +85,22 @@ test('published content minima do not count drafts', (t) => {
   assert.ok(f.audit().errors.some((error) => error.includes('found 0')));
 });
 
+test('omitting draft cannot publish unreviewed content or satisfy publication minima', (t) => {
+  const f = fixture(t);
+  f.write('unmarked', { draft: undefined, lastVerified: '2025-01-01' });
+  const unmarked = f.audit();
+  assert.equal(unmarked.counts.learn, 0);
+  assert.deepEqual(unmarked.errors, ['learn: expected at least 1 published English entries; found 0']);
+  assert.deepEqual(unmarked.warnings, []);
+
+  // Deliberate pilot inclusion still works; the unmarked draft does not duplicate its order.
+  f.write('included', { draft: false });
+  const included = f.audit();
+  assert.equal(included.counts.learn, 1);
+  assert.deepEqual(included.errors, []);
+  assert.deepEqual(included.warnings, []);
+});
+
 test('duplicate YAML fields fail instead of silently replacing provenance', (t) => {
   const f = fixture(t);
   mkdirSync(join(f.contentDir, 'learn'), { recursive: true });

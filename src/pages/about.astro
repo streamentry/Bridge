@@ -30,9 +30,9 @@ const description =
     </p>
     <h2>What is the project today?</h2>
     <p>
-      This is the v0.1 implementation candidate: 12 lessons, three tool blueprints, and six playbook
-      guides. Bridge is a set of public documents and static pages. It does not host a chatbot,
-      collect learner profiles, or make decisions about people.
+      This is the v{SITE.version} AI-reviewed pilot: 12 lessons, three tool blueprints, and six
+      playbook guides. Bridge is a set of public documents and static pages. It does not host a
+      chatbot, collect learner profiles, or make decisions about people.
     </p>
     <p>
       The project is maintained in the <a href={SITE.repository}>streamentry/Bridge repository</a>.
@@ -42,17 +42,30 @@ const description =
     </p>
     <h2 id="how-is-the-content-checked">How is the content checked?</h2>
     <p>
-      Content in this candidate was drafted and checked with AI assistance. Each substantive guide
-      shows its verification date, version, and review status.{' '}
+      Content in this pilot was drafted and checked with AI assistance. Each substantive guide shows
+      its verification date, version, and review status.{' '}
       <strong>
         “Last verified” records an editorial and source check. It does not by itself establish model
         reliability, professional approval, or a completed community pilot.
       </strong>
     </p>
     <p>
-      The original project brief requires a human other than the author to read each page before
-      public launch. That work is still pending. A named reviewer and a linked review record must be
-      added before a guide can be marked human-reviewed.
+      The 13 December 2026 release decision permits this explicitly labeled AI-reviewed pilot after
+      automated checks and recorded AI-assisted review. It replaces the original
+      human-before-publication requirement for this pilot.{' '}
+      <strong>Human review and community validation remain pending.</strong> A named reviewer and a
+      linked review record are still required before a guide can be marked human-reviewed. Two
+      recorded community pilots are required before claiming field validation.
+    </p>
+    <p>
+      Read the{' '}
+      <a href={`${SITE.repository}/blob/main/docs/EDITORIAL_REVIEW.md`}>
+        AI-assisted editorial review
+      </a>
+      ,{' '}
+      <a href={`${SITE.repository}/blob/main/docs/VERIFICATION-0.1.3.md`}>technical verification</a>
+      , and <a href={`${SITE.repository}/blob/main/docs/VALIDATION.md`}>publication criteria</a> for
+      the evidence and remaining work.
     </p>
     <ul>
       <li>
@@ -137,7 +150,7 @@ const description =
     </p>
   </div>
   <p class="small muted spaced">
-    By Bridge contributors · Last verified <time datetime="2026-12-12">12 December 2026</time> ·
+    By Bridge contributors · Last verified <time datetime="2026-12-13">13 December 2026</time> ·
     Human editorial review pending.
   </p>
 </PageLayout>

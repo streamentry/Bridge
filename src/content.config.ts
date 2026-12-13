@@ -17,7 +17,7 @@ const common = {
   lastVerified: z.coerce.date(),
   published: z.coerce.date(),
   version: z.string().regex(/^\d+\.\d+\.\d+$/),
-  draft: z.boolean().default(false),
+  draft: z.boolean().default(true),
 };
 const step = z.object({ name: z.string().min(1), text: z.string().min(1) });
 const reviewCheck = (data: { reviewStatus: string; reviewer?: string }) =>

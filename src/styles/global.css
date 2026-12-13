@@ -6,7 +6,8 @@
     box-sizing: border-box;
   }
   html {
-    scroll-behavior: smooth;
+    /* Keep native keyboard focus and fragment jumps immediate, including in saved files. */
+    scroll-behavior: auto;
     scroll-padding-top: 2rem;
   }
   body,
@@ -122,6 +123,27 @@
   }
   .site-header {
     border-bottom: 1px solid var(--line);
+  }
+  .release-notice {
+    background: var(--peach);
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .release-notice-inner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    padding-block: 11px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .release-notice-inner > span {
+    flex: 1 1 300px;
+  }
+  .release-notice a {
+    min-height: 30px;
+    white-space: nowrap;
   }
   .header-inner {
     min-height: 88px;
@@ -1469,6 +1491,19 @@
   }
   .container {
     width: 100%;
+  }
+  .release-notice {
+    background: white;
+    border: 1px solid #777;
+    break-inside: avoid;
+    margin-bottom: 12pt;
+  }
+  .release-notice-inner {
+    padding: 6pt;
+    font-size: 9pt;
+  }
+  .release-notice a {
+    display: none;
   }
   .reading-layout {
     display: block;

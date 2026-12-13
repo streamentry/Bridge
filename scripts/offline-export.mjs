@@ -232,7 +232,7 @@ function rewriteHtml(html, file, site, files) {
     ),
   );
   $('meta[name="robots"]').attr('content', 'noindex, nofollow');
-  const note = `<aside class="bridge-offline-note" aria-label="Offline reading instructions"><strong>Offline reading copy.</strong> Human review remains pending unless recorded on the source page. Select text to copy; use your browser’s Print command. Links marked “online” need internet. <a href="${relativeUrl(file, 'OFFLINE_README.md')}">Read the offline guide</a>.</aside>`;
+  const note = `<aside class="bridge-offline-note" aria-label="Offline reading instructions"><strong>Offline reading copy.</strong> Human review and community validation pending. Select text to copy; use your browser’s Print command. Links marked “online” need internet. <a href="${relativeUrl(file, 'OFFLINE_README.md')}">Read the offline guide</a>.</aside>`;
   if ($('header').length) $('header').first().after(note);
   else $('body').prepend(note);
   $('head').append(
@@ -505,7 +505,7 @@ export function exportOfflineKit({
       copyFileSync(join(repositoryRoot, license), join(staging, license));
     writeFileSync(
       join(staging, 'OFFLINE_README.md'),
-      `# Bridge offline reading kit\n\n1. Extract the entire ZIP into a folder. Do not open pages inside the ZIP preview.\n2. Open index.html in a web browser. Keep every file and folder together.\n3. Follow the saved navigation to lessons, tool blueprints, guides, slides, and downloads. No server, Node installation, account, JavaScript, or internet connection is needed to read these files.\n4. Select prompt text and use your device's Copy command. Use the browser's Print command to print pages or save PDFs.\n5. Links marked “online” need an internet connection. External source documents and live chatbots are not bundled.\n\nSome mobile file viewers restrict navigation between saved files. If your device does, use the PDFs and Markdown handouts or open the extracted folder in a desktop browser.\n\n## Status and source\n\nThis is a saved implementation candidate, not evidence of human editorial review, a local pilot, or a live deployment. Human review remains pending unless recorded on an individual source page. Preserve that status, fictional-example labels, attribution, and the original source when adapting the kit.\n\nOriginal source site: ${site.href}\nSource repository: ${SITE.repository}\n\nThe original canonical URLs and structured data identify the source. This kit sets saved pages to noindex; use the normal web build for hosting. The archive contains no executable JavaScript. Browser clipboard buttons and JavaScript print buttons are replaced by the device commands above.\n\n## Reuse and integrity\n\nOriginal content and assets: CC BY-SA 4.0; see LICENSE-CONTENT.md. Code: MIT; see LICENSE. Third-party sources retain their own terms.\n\n${MANIFEST} lists every other file with its byte length and SHA-256 checksum. It can detect later modifications; it is not a digital signature or a claim of authenticity. Keep the complete extracted folder when sharing this kit.\n`,
+      `# Bridge offline reading kit\n\n1. Extract the entire ZIP into a folder. Do not open pages inside the ZIP preview.\n2. Open index.html in a web browser. Keep every file and folder together.\n3. Follow the saved navigation to lessons, tool blueprints, guides, slides, and downloads. No server, Node installation, account, JavaScript, or internet connection is needed to read these files.\n4. Select prompt text and use your device's Copy command. Use the browser's Print command to print pages or save PDFs.\n5. Links marked “online” need an internet connection. External source documents and live chatbots are not bundled.\n\nSome mobile file viewers restrict navigation between saved files. If your device does, use the PDFs and Markdown handouts or open the extracted folder in a desktop browser.\n\n## Status and source\n\nThis is the v${SITE.version} AI-reviewed pilot. Human review and community validation pending. AI-assisted review and automated checks permit this labeled pilot; they do not establish human approval, a completed community pilot, or measured learner outcomes. A saved kit does not prove a live deployment. Preserve the release notice, individual review status, fictional-example labels, attribution, and original source when adapting the kit.\n\nOriginal source site: ${site.href}\nSource repository: ${SITE.repository}\n\nThe original canonical URLs and structured data identify the source. This kit sets saved pages to noindex; use the normal web build for hosting. The archive contains no executable JavaScript. Browser clipboard buttons and JavaScript print buttons are replaced by the device commands above.\n\n## Reuse and integrity\n\nOriginal content and assets: CC BY-SA 4.0; see LICENSE-CONTENT.md. Code: MIT; see LICENSE. Third-party sources retain their own terms.\n\n${MANIFEST} lists every other file with its byte length and SHA-256 checksum. It can detect later modifications; it is not a digital signature or a claim of authenticity. Keep the complete extracted folder when sharing this kit.\n`,
     );
     const initial = auditOfflineKit(staging, { verifyManifest: false });
     if (initial.errors.length) throw new Error(initial.errors.join('\n'));
@@ -513,9 +513,10 @@ export function exportOfflineKit({
       kind: KIND,
       schemaVersion: 1,
       version: SITE.version,
+      releaseStage: SITE.releaseStage,
       sourceSite: site.href,
       sourceRepository: SITE.repository,
-      reviewStatus: 'Human review pending unless recorded on the source page',
+      reviewStatus: 'Human review and community validation pending.',
       files: walk(staging).map((path) => {
         const bytes = readFileSync(path);
         return { path: slash(relative(staging, path)), bytes: bytes.length, sha256: hash(bytes) };
