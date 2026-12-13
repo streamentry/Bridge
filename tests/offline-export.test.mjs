@@ -287,3 +287,16 @@ test('the source canonical must match the selected hosting path', (t) => {
     /canonical does not match/,
   );
 });
+
+test('the offline guide lists when each saved page is due for a re-check', (t) => {
+  const f = fixture(t, 'https://example.test/');
+  assert.doesNotMatch(f.export() && f.read('OFFLINE_README.md'), /When to re-check/);
+  const lesson = join(f.root, 'src/content/learn/first.md');
+  mkdirSync(dirname(lesson), { recursive: true });
+  writeFileSync(lesson, '---\ntitle: A fictional saved lesson\ndraft: false\nlastVerified: 2026-12-12\n---\nBody.\n');
+  f.export();
+  const guide = f.read('OFFLINE_README.md');
+  assert.match(guide, /## When to re-check/);
+  assert.match(guide, /\| A fictional saved lesson \| 2026-12-12 \| 2027-03-12 \|/);
+  assert.deepEqual(auditOfflineKit(f.outputDirectory).errors, []);
+});

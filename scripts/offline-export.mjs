@@ -15,6 +15,7 @@ import { basename, dirname, join, posix, relative, resolve, sep } from 'node:pat
 import { fileURLToPath } from 'node:url';
 import { load } from 'cheerio';
 import { SITE } from '../config/site.mjs';
+import { recheckSchedule } from './audit-content.mjs';
 
 const MANIFEST = 'offline-manifest.json';
 const KIND = 'bridge-offline-kit';
@@ -444,6 +445,15 @@ export function auditOfflineKit(directory, { verifyManifest = true } = {}) {
   return { htmlPages: pages.size, files: files.size, errors };
 }
 
+/** A plain-text table so facilitators can see stale pages without a build log. */
+function recheckSection(repositoryRoot) {
+  const schedule = recheckSchedule({ contentDir: join(repositoryRoot, 'src', 'content') });
+  if (!schedule.length) return '';
+  const cell = (value) => value.replace(/\|/g, '\\|').replace(/\s+/g, ' ');
+  const rows = schedule.map((page) => `| ${cell(page.title)} | ${page.lastVerified} | ${page.recheckBy} |`);
+  return `\n## When to re-check\n\nAI tools change quickly. Each page records the date its content was last checked. After the re-check date, confirm the steps, model names, and free options still work before teaching from that page, or get a newer kit from the source site. A past date is a reason to check, not proof the page is wrong.\n\n| Page | Last checked | Re-check by |\n| --- | --- | --- |\n${rows.join('\n')}\n`;
+}
+
 /** Create a file://-readable copy without mutating the web build. */
 export function exportOfflineKit({
   sourceDirectory = 'dist',
@@ -505,7 +515,7 @@ export function exportOfflineKit({
       copyFileSync(join(repositoryRoot, license), join(staging, license));
     writeFileSync(
       join(staging, 'OFFLINE_README.md'),
-      `# Bridge offline reading kit\n\n1. Extract the entire ZIP into a folder. Do not open pages inside the ZIP preview.\n2. Open index.html in a web browser. Keep every file and folder together.\n3. Follow the saved navigation to lessons, tool blueprints, guides, slides, and downloads. No server, Node installation, account, JavaScript, or internet connection is needed to read these files.\n4. Select prompt text and use your device's Copy command. Use the browser's Print command to print pages or save PDFs.\n5. Links marked “online” need an internet connection. External source documents and live chatbots are not bundled.\n\nSome mobile file viewers restrict navigation between saved files. If your device does, use the PDFs and Markdown handouts or open the extracted folder in a desktop browser.\n\n## Status and source\n\nThis is the v${SITE.version} AI-reviewed pilot. Human review and community validation pending. AI-assisted review and automated checks permit this labeled pilot; they do not establish human approval, a completed community pilot, or measured learner outcomes. A saved kit does not prove a live deployment. Preserve the release notice, individual review status, fictional-example labels, attribution, and original source when adapting the kit.\n\nOriginal source site: ${site.href}\nSource repository: ${SITE.repository}\n\nThe original canonical URLs and structured data identify the source. This kit sets saved pages to noindex; use the normal web build for hosting. The archive contains no executable JavaScript. Browser clipboard buttons and JavaScript print buttons are replaced by the device commands above.\n\n## Reuse and integrity\n\nOriginal content and assets: CC BY-SA 4.0; see LICENSE-CONTENT.md. Code: MIT; see LICENSE. Third-party sources retain their own terms.\n\n${MANIFEST} lists every other file with its byte length and SHA-256 checksum. It can detect later modifications; it is not a digital signature or a claim of authenticity. Keep the complete extracted folder when sharing this kit.\n`,
+      `# Bridge offline reading kit\n\n1. Extract the entire ZIP into a folder. Do not open pages inside the ZIP preview.\n2. Open index.html in a web browser. Keep every file and folder together.\n3. Follow the saved navigation to lessons, tool blueprints, guides, slides, and downloads. No server, Node installation, account, JavaScript, or internet connection is needed to read these files.\n4. Select prompt text and use your device's Copy command. Use the browser's Print command to print pages or save PDFs.\n5. Links marked “online” need an internet connection. External source documents and live chatbots are not bundled.\n\nSome mobile file viewers restrict navigation between saved files. If your device does, use the PDFs and Markdown handouts or open the extracted folder in a desktop browser.\n\n## Status and source\n\nThis is the v${SITE.version} AI-reviewed pilot. Human review and community validation pending. AI-assisted review and automated checks permit this labeled pilot; they do not establish human approval, a completed community pilot, or measured learner outcomes. A saved kit does not prove a live deployment. Preserve the release notice, individual review status, fictional-example labels, attribution, and original source when adapting the kit.\n\nOriginal source site: ${site.href}\nSource repository: ${SITE.repository}\n\nThe original canonical URLs and structured data identify the source. This kit sets saved pages to noindex; use the normal web build for hosting. The archive contains no executable JavaScript. Browser clipboard buttons and JavaScript print buttons are replaced by the device commands above.\n\n## Reuse and integrity\n\nOriginal content and assets: CC BY-SA 4.0; see LICENSE-CONTENT.md. Code: MIT; see LICENSE. Third-party sources retain their own terms.\n\n${MANIFEST} lists every other file with its byte length and SHA-256 checksum. It can detect later modifications; it is not a digital signature or a claim of authenticity. Keep the complete extracted folder when sharing this kit.\n${recheckSection(repositoryRoot)}`,
     );
     const initial = auditOfflineKit(staging, { verifyManifest: false });
     if (initial.errors.length) throw new Error(initial.errors.join('\n'));

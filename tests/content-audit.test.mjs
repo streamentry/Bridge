@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { stringify } from 'yaml';
-import { auditContent } from '../scripts/audit-content.mjs';
+import { auditContent, recheckSchedule } from '../scripts/audit-content.mjs';
 
 function fixture(t) {
   const contentDir = mkdtempSync(join(tmpdir(), 'bridge-content-'));
@@ -125,4 +125,17 @@ test('the staleness window is configurable and must be a positive whole number',
   assert.equal(f.audit({ staleAfterDays: 10 }).warnings.length, 1);
   assert.equal(f.audit({ staleAfterDays: 11 }).warnings.length, 0);
   assert.ok(f.audit({ staleAfterDays: 0 }).errors.some((error) => error.includes('staleAfterDays')));
+});
+
+test('the re-check schedule lists published pages by earliest due date', (t) => {
+  const f = fixture(t);
+  f.write('first', { lastVerified: '2026-12-12' });
+  f.write('second', { order: 2, lastVerified: '2026-11-01', title: 'An older practical Bridge lesson' });
+  f.write('private', { order: 3, draft: true });
+  assert.deepEqual(recheckSchedule({ contentDir: f.contentDir }), [
+    { path: 'learn/second.md', title: 'An older practical Bridge lesson', lastVerified: '2026-11-01', recheckBy: '2027-01-30' },
+    { path: 'learn/first.md', title: 'Practical Bridge lesson about first', lastVerified: '2026-12-12', recheckBy: '2027-03-12' },
+  ]);
+  assert.equal(recheckSchedule({ contentDir: f.contentDir, staleAfterDays: 1 })[0].recheckBy, '2026-11-02');
+  assert.throws(() => recheckSchedule({ contentDir: f.contentDir, staleAfterDays: 0 }), /positive whole number/);
 });
