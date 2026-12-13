@@ -24,6 +24,28 @@ function dateOnly(value) {
   return text;
 }
 
+/**
+ * Published pages with the date each is due for a human re-check, earliest first.
+ * Readers of a saved offline kit never see build warnings, so the kit prints this list.
+ */
+export function recheckSchedule({ contentDir = 'src/content', staleAfterDays = DEFAULT_STALE_AFTER_DAYS } = {}) {
+  if (!Number.isInteger(staleAfterDays) || staleAfterDays < 1) throw new Error('Re-check schedule staleAfterDays must be a positive whole number.');
+  const schedule = [];
+  for (const collection of COLLECTIONS) {
+    for (const file of filesIn(join(contentDir, collection))) {
+      const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(readFileSync(file, 'utf8'));
+      const data = match ? parseDocument(match[1], { uniqueKeys: true, prettyErrors: false }).toJS() : null;
+      const lastVerified = data && typeof data === 'object' ? dateOnly(data.lastVerified) : null;
+      // Unparseable or undated pages are the content audit's job to reject; skip them here.
+      if (data?.draft !== false || !lastVerified) continue;
+      const recheckBy = new Date(Date.parse(`${lastVerified}T00:00:00Z`) + staleAfterDays * DAY_MS).toISOString().slice(0, 10);
+      const path = relative(contentDir, file).split(sep).join('/');
+      schedule.push({ path, title: typeof data.title === 'string' ? data.title.trim() : path, lastVerified, recheckBy });
+    }
+  }
+  return schedule.sort((a, b) => a.recheckBy.localeCompare(b.recheckBy) || a.path.localeCompare(b.path));
+}
+
 /** Cross-entry checks complement Astro's per-entry content schemas. */
 export function auditContent({
   contentDir = 'src/content',
