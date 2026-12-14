@@ -1,5 +1,6 @@
 ---
 import { isoDate, readableDate } from '../lib/content';
+import { recheckByDate } from '../lib/recheck.mjs';
 import { withBase } from '../lib/site';
 import Icon from './Icon.astro';
 interface Props {
@@ -18,7 +19,7 @@ const { date, author, reviewStatus, reviewer, version } = Astro.props;
     {reviewStatus === 'human-reviewed' ? 'Human reviewed' : 'Human review pending'}
   </p>
   <p class="provenance-date">
-    Last checked <time datetime={isoDate(date)}>{readableDate(date)}</time> · {author}
+    Last checked <time datetime={isoDate(date)}>{readableDate(date)}</time> · {author} · Re-check by <time datetime={recheckByDate(date)}>{readableDate(recheckByDate(date))}</time>
   </p>
   <details class="disclosure review-details">
     <summary>Review details</summary>
