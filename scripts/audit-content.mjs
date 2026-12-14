@@ -4,8 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseDocument } from 'yaml';
 
 const COLLECTIONS = ['learn', 'tools', 'playbook'];
-/** Quarterly re-verification window; PROJECT_BRIEF.md lists stale content as a high risk. */
-const DEFAULT_STALE_AFTER_DAYS = 90;
+import { STALE_AFTER_DAYS as DEFAULT_STALE_AFTER_DAYS } from '../src/lib/recheck.mjs';
 const DAY_MS = 86_400_000;
 
 function filesIn(directory) {
