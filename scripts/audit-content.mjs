@@ -5,6 +5,7 @@ import { parseDocument } from 'yaml';
 
 const COLLECTIONS = ['learn', 'tools', 'playbook'];
 import { STALE_AFTER_DAYS as DEFAULT_STALE_AFTER_DAYS } from '../src/lib/recheck.mjs';
+import { auditDownloadSources } from './audit-downloads.mjs';
 const DAY_MS = 86_400_000;
 
 function filesIn(directory) {
@@ -179,6 +180,8 @@ export function auditContent({
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const result = auditContent({ contentDir: process.argv[2] || join(project, 'src/content') });
+  const downloads = auditDownloadSources({ downloadsDir: join(project, 'public/downloads') });
+  result.errors.push(...downloads.errors);
   if (result.warnings.length) {
     console.warn(`Content audit: ${result.warnings.length} published page(s) are due for re-verification:`);
     for (const warning of result.warnings) console.warn(`  - ${warning}`);
@@ -187,5 +190,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.error(`Content audit failed with ${result.errors.length} issue(s):`);
     for (const error of result.errors) console.error(`  - ${error}`);
     process.exitCode = 1;
-  } else console.log(`Content audit passed: ${result.counts.learn} lessons, ${result.counts.tools} blueprints, ${result.counts.playbook} guides; ordering, prerequisites, dates, and provenance checked.`);
+  } else console.log(`Content audit passed: ${result.counts.learn} lessons, ${result.counts.tools} blueprints, ${result.counts.playbook} guides; ordering, prerequisites, dates, and provenance checked; ${downloads.checked} PDF handout(s) match their Markdown sources.`);
 }
