@@ -5,9 +5,9 @@ locale: en
 translationKey: run-a-pilot
 author: Bridge contributors
 reviewStatus: needs-human-review
-lastVerified: 2026-12-13
+lastVerified: 2026-12-17
 published: 2026-12-12
-version: "0.1.1"
+version: "0.1.2"
 draft: false
 audience:
   - "Pilot hosts"
@@ -27,6 +27,8 @@ steps:
 ---
 
 Validate Bridge by watching two small groups complete a useful task and check its result. Define success before the session, record where people struggle, fix the important failures, and try again. Passing a software build does not establish that people can use the curriculum. This guide is a plan; no completed pilot or adoption result is claimed.
+
+[Host a 15-minute book swap trial](../../pilot/) with a separate learner sheet, answer key and tally. It tests verification from a direct starting page. Test finding the task from the homepage separately if you need navigation evidence.
 
 ## What should the pilots answer?
 
@@ -58,7 +60,7 @@ Use the local [observation sheet](../../downloads/bridge-pilot-observation.md). 
 | Access route | Paper, partner, or optional chatbot; used to understand barriers, not rank people. |
 | Friction | A specific point where progress stopped, needed help, or led to an error. |
 
-Record unfinished attempts as unfinished, not zero minutes and not silently excluded. A participant who declines observation can still take part; exclude their personal results from recorded totals and state the coverage limit.
+Record unfinished attempts as unfinished, not zero minutes and not silently excluded. Count completion with verification only when the same person passes both checks. Time a correct output separately. A participant who declines observation can still take part; exclude their personal results from recorded totals and state the coverage limit.
 
 ## What threshold should guide the first decision?
 

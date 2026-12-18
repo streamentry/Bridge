@@ -67,7 +67,7 @@ const previews: Record<string, { title: string; description: string; icon: strin
       <ul class="quick-facts">
         <li>
           <Icon name="clock" size={17} />
-          90-minute plan
+          15 or 90 minutes
         </li>
         <li>
           <Icon name="pencil" size={17} />
@@ -79,9 +79,13 @@ const previews: Record<string, { title: string; description: string; icon: strin
         </li>
       </ul>
       <div class="action-links">
-        <a class="button" href={withBase('/playbook/run-a-session/')}>
+        <a class="button" href={withBase('/pilot/')}>
+          <Icon name="clock" size={18} />
+          Host a 15-min trial
+        </a>
+        <a class="button button-secondary" href={withBase('/playbook/run-a-session/')}>
           <Icon name="calendar" size={18} />
-          Session plan
+          90-min plan
         </a>
         <a class="text-link" href={withBase('/slides/')}>
           <Icon name="monitor" size={18} />

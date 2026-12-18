@@ -3,7 +3,7 @@ import PageLayout from '../layouts/PageLayout.astro';
 import { SITE, withBase } from '../lib/site';
 const title = 'Privacy, local work, and your choices';
 const description =
-  'Bridge has no accounts, analytics, forms, or hosted AI prompts. Understand hosting logs, external services, downloads, and safe workshop practice.';
+  'Bridge has no accounts, analytics, data collection forms, or hosted AI prompts. Learn about hosting logs, external services and safe workshop practice.';
 ---
 
 <PageLayout
@@ -12,15 +12,20 @@ const description =
   path="/privacy/"
   eyebrow="Privacy"
   heading="Your work stays with you."
-  lead="Bridge is a static reading site. It has no accounts, analytics, input forms, advertising, or hosted AI model. The application does not receive your practice notes or store your learning progress."
+  lead="Bridge is a static reading site. It has no accounts, analytics, submission forms, advertising, or hosted AI model. The application does not receive your practice notes or store your learning progress."
 >
   <div class="prose">
     <h2>What happens when you read a page?</h2>
     <p>
-      Your browser requests the page, local styles, a small optional script, and static assets from
+      Your browser requests the page, local styles, optional scripts, and static assets from
       the hosting service. Bridge sets no application cookies, uses no local storage, and loads no
-      third-party fonts, analytics, or embedded media. The optional script only copies example text
-      and opens your browser’s print dialog.
+      third-party fonts, analytics, or embedded media. Optional scripts let you copy examples, print and check group counts.
+    </p>
+    <p>
+      The <a href={withBase('/pilot/')}>trial calculator</a> works in your browser. Bridge never
+      sends or saves the counts, including when you open the public GitHub report link. Use Clear
+      before handing over a shared device. You can also count on paper. Any report you choose to
+      enter on GitHub is public and associated with your GitHub account.
     </p>
     <p>
       <strong>The host still processes web requests.</strong> Hosting providers can receive IP

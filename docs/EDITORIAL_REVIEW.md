@@ -10,6 +10,15 @@
 
 This record describes a second reading of the written material and checks against primary sources. It is not a human review, a professional approval, a model evaluation, or an observation of learners. The AI agent reviewing the lessons also drafted those lessons; this is self-review for that collection. The tools and playbook received a cross-review from an agent other than their drafting agent. Neither arrangement satisfies the project brief's requirement for a human other than the author to read each substantive page.
 
+## Book swap v1 addendum · 18 December 2026
+
+The host and learner sheets, their web equivalents, the observation template, the reporting form and the two-trial guide received an AI-assisted editorial check for the v0.1.3 pilot. These are companion materials for the existing verification exercise. No model call is required. The draft error is deliberately constructed. Human review and community validation remain pending.
+
+- The homepage already demonstrates another invitation. The separate task changes the event, schedule, item to bring and unknown detail. The learner page and sheet contain no solution. The host key preserves every supported detail and leaves the room unconfirmed. An earlier repair promised a later announcement without evidence. That promise was removed.
+- Completion with verification counts only people who passed both checks. Timing runs through review. Both targets use everyone who consented and started, including unfinished attempts. Unknowns and zero observations cannot demonstrate success. A serious problem overrides the numbers.
+- The host and learner PDFs were rendered and visually inspected as single A4 pages. The host QR code decoded to the original learner URL. The public form requests safe group totals only, with separate consent. The calculator runs locally and paper instructions stand alone.
+- A host may introduce delays while checking several answers. Record that friction, hints and prior exposure. Two small sessions cannot isolate a teaching effect. Direct access also bypasses homepage discovery. Reassess both limitations with local hosts before drawing wider conclusions.
+
 ## Assessment and scoring limits
 
 The material now supplies concrete fictional tasks, factual checking lists, paper alternatives, failure boundaries, and visible pending-review labels. The main remaining uncertainty is how beginners use these materials in practice. Estimated lesson durations, readability for the intended audience, and the ten-minute first-output goal have not been measured with learners.

@@ -246,6 +246,13 @@ export async function auditDeployment({
     }),
     resource('downloads/bridge-facilitator-kit.pdf', /^application\/pdf$/, pdfCheck),
     resource('downloads/bridge-privacy-checklist.pdf', /^application\/pdf$/, pdfCheck),
+    ...['pilot/', 'pilot/task/'].map((path) =>
+      resource(path, /^text\/html$/, (body) =>
+        checkPage(body.toString(), canonical(path), release),
+      ),
+    ),
+    resource('downloads/bridge-pilot-host.pdf', /^application\/pdf$/, pdfCheck),
+    resource('downloads/bridge-pilot-task.pdf', /^application\/pdf$/, pdfCheck),
     resource('rss.xml', xmlTypes, (body) => {
       assert.match(body.toString(), /<rss\b[^>]*>[\s\S]*<channel>/, 'Expected an RSS feed.');
       assert.ok(

@@ -53,5 +53,5 @@ test('a Markdown-only download needs no PDF, and a PDF without a Markdown source
 test('the committed handouts match their Markdown sources', () => {
   const result = auditDownloadSources({ downloadsDir: new URL('../public/downloads/', import.meta.url).pathname });
   assert.deepEqual(result.errors, []);
-  assert.equal(result.checked, 2);
+  assert.equal(result.checked, 4);
 });

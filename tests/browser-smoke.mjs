@@ -54,6 +54,16 @@ server.stderr.on('data', (chunk) => {
 });
 let browser;
 let extractedKit;
+async function checkLearnerTask(page) {
+  const main = page.locator('main');
+  await expect(main).toContainText('The room has yet to be confirmed.');
+  await expect(main).toContainText('Room 4 on Tuesday');
+  assert.doesNotMatch(
+    await main.textContent(),
+    /answer key|Room 4 is unsupported|possible repair/i,
+  );
+}
+
 const report = {
   site: SITE.url,
   htmlPagesWithoutJavaScript: 0,
@@ -321,6 +331,8 @@ try {
     '/build/plain-language-translator/',
     '/playbook/',
     '/playbook/run-a-session/',
+    '/pilot/',
+    '/pilot/task/',
     '/downloads/',
     '/slides/',
     '/about/',
@@ -353,6 +365,8 @@ try {
       '/build/plain-language-translator/',
       '/playbook/',
       '/playbook/run-a-pilot/',
+      '/pilot/',
+      '/pilot/task/',
       '/downloads/',
     ]) {
       await page.goto(local(route));
@@ -377,12 +391,57 @@ try {
     await page.evaluate(() => navigator.clipboard.readText()),
     /Summarize the administrative notes/,
   );
+  await page.goto(local('/playbook/'));
+  await page.getByRole('link', { name: 'Host a 15-min trial' }).click();
+  assert.equal(page.url(), local('/pilot/'));
+  await page.getByText('Host answer key', { exact: true }).click();
+  await expect(page.getByText('Room 4 is unsupported.')).toBeVisible();
+  const panel = page.locator('#pilot-counts');
+  await expect(panel).toBeVisible();
+  const inputs = panel.locator('input');
+  const status = panel.getByRole('status');
+  const calculate = panel.getByRole('button', { name: 'Check counts' });
+  const requests = [];
+  const capture = (request) => requests.push(request.url());
+  page.on('request', capture);
+  for (const [index, value] of ['6', '6', '5', '4'].entries()) await inputs.nth(index).fill(value);
+  await calculate.click();
+  await expect(status).toContainText('Unassessed');
+  await panel.locator('select').selectOption('no');
+  await calculate.click();
+  await expect(status).toContainText('Review timing');
+  await inputs.nth(3).fill('5');
+  await expect(status).toBeEmpty();
+  await calculate.click();
+  await expect(status).toContainText('Both targets met for this trial only');
+  await panel.locator('select').selectOption('yes');
+  await calculate.click();
+  await expect(status).toContainText('Pause');
+  assert.equal(
+    await page.getByRole('link', { name: 'Report one trial' }).getAttribute('href'),
+    SITE.repository + '/issues/new?template=pilot-report.yml',
+  );
+  await panel.getByRole('button', { name: 'Clear' }).click();
+  await expect(status).toBeEmpty();
+  for (const input of await inputs.all()) await expect(input).toHaveValue('');
+  await expect(panel.locator('select')).toHaveValue('');
+  page.off('request', capture);
+  assert.deepEqual(requests, [], 'Counts must stay on the device');
+  assert.equal(page.url(), local('/pilot/'));
   assert.equal((await context.cookies()).length, 0, 'No application cookies');
   assert.equal(
     await page.evaluate(() => localStorage.length + sessionStorage.length),
     0,
     'No stored learner data',
   );
+  await page.getByRole('link', { name: 'Open learner page' }).click();
+  assert.equal(page.url(), local('/pilot/task/'));
+  await checkLearnerTask(page);
+  for (const file of ['bridge-pilot-task.pdf', 'bridge-pilot-host.pdf']) {
+    const sheet = await context.request.get(local('/downloads/' + file));
+    assert.equal(sheet.status(), 200);
+    assert.equal((await sheet.body()).subarray(0, 5).toString(), '%PDF-');
+  }
   const pdf = await context.request.get(local('/downloads/bridge-facilitator-kit.pdf'));
   assert.equal(pdf.status(), 200);
   assert.equal((await pdf.body()).subarray(0, 5).toString(), '%PDF-');
@@ -466,6 +525,20 @@ try {
       .toString(),
     '%PDF-',
   );
+  await offlinePage.goto(pathToFileURL(join(offlineRoot, 'pilot/index.html')).href);
+  assert.equal(await offlinePage.locator('#pilot-counts').count(), 0);
+  await expect(offlinePage.getByText('V and T each need 80% of N.')).toBeVisible();
+  await offlinePage.getByText('Host answer key', { exact: true }).click();
+  await expect(offlinePage.getByText('Room 4 is unsupported.')).toBeVisible();
+  await offlinePage.getByRole('link', { name: 'Open learner page' }).click();
+  assert.equal(offlinePage.url(), pathToFileURL(join(offlineRoot, 'pilot/task/index.html')).href);
+  await checkLearnerTask(offlinePage);
+  for (const file of ['bridge-pilot-task.pdf', 'bridge-pilot-host.pdf']) {
+    assert.deepEqual(
+      readFileSync(join(offlineRoot, 'downloads', file)),
+      readFileSync(join('public/downloads', file)),
+    );
+  }
   await offlinePage.goto(pathToFileURL(join(offlineRoot, 'downloads/index.html')).href);
   const offlineScreenshot = join(output, 'offline-kit-mobile.png');
   await offlinePage.screenshot({ path: offlineScreenshot, fullPage: true, animations: 'disabled' });
@@ -481,6 +554,8 @@ try {
     ['home-desktop', '/', 1440, 1000],
     ['home-hero', '/', 1440, 900],
     ['home-mobile', '/', 390, 844],
+    ['trial-host', '/pilot/', 1120, 940],
+    ['trial-learner', '/pilot/task/', 390, 844],
     ['lesson-desktop', '/learn/what-ai-can-and-cannot-do/', 1440, 1000],
     ['start-here-mobile', '/start-here/', 390, 844],
     ['tools-desktop', '/build/', 1440, 1000],

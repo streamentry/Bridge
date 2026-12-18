@@ -1,0 +1,92 @@
+name: Local pilot report
+description: Share safe group totals from one real Bridge trial. Keep participant records private.
+title: "[Pilot] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public on GitHub, including your profile and title.** Submit one real session per issue. Use the activity name as the title.
+        If a small group could be identified or public reporting lacks permission, keep the entire report local.
+        Never post names, locations, exact dates, raw work, individual rows, links to records, incident details, photos or files.
+        [Host instructions and counting guide](https://streamentry.github.io/Bridge/pilot/)
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Before posting
+      options:
+        - label: I observed this session or received the actual host's tally. These are real observations.
+          required: true
+        - label: Counting was voluntary. Sharing these non-identifying aggregates publicly is safe and approved.
+          required: true
+  - type: input
+    id: activity
+    attributes:
+      label: Task, version and broad setting
+      description: Give the month and setting type only if safe. Mention any changes to the task, timing, checks or targets.
+      placeholder: "Book swap v1 · adult class · standard rules"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How did people take part?
+      options:
+        - Paper
+        - Offline kit
+        - Live website
+        - Mixed or adapted
+    validations:
+      required: true
+  - type: textarea
+    id: coverage
+    attributes:
+      label: Coverage and independence
+      description: Note opt-outs or gaps without identifying anyone. Was this a new group or a repeat? Did a local host lead independently? Note hints, prior exposure and any unknowns.
+    validations:
+      required: true
+  - type: input
+    id: starters
+    attributes:
+      label: N — opted in and started
+      description: Include unfinished attempts. Use zero only if nobody opted in and started.
+    validations:
+      required: true
+  - type: input
+    id: checked
+    attributes:
+      label: C — passed the host check
+      description: Count correct outputs among N, including late ones. Use unknown if unmeasured.
+    validations:
+      required: true
+  - type: input
+    id: verified
+    attributes:
+      label: V — passed and explained the unsupported claim from the source
+      description: Count only people in C who also demonstrated verification. Use unknown if unmeasured.
+    validations:
+      required: true
+  - type: input
+    id: timely
+    attributes:
+      label: T — passed within ten minutes
+      description: Count only people in C whose result passed within ten minutes of receiving or opening the task. Include checking time. Can overlap V. Use unknown if unmeasured.
+    validations:
+      required: true
+  - type: dropdown
+    id: blocker
+    attributes:
+      label: Serious privacy incident, consequential error missed by review or blocked core task?
+      description: Share no incident details. Pause if yes or unknown and resolve privately.
+      options:
+        - "Yes"
+        - "No"
+        - "Unknown"
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What worked, what got in the way and what should change?
+      description: Include unfinished attempts, important friction and a proposed fix or retest. No quotes or personal circumstances.
+    validations:
+      required: true

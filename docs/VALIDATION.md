@@ -15,7 +15,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-`npm run build` first checks content completeness, unique lesson order, prerequisites and cycles, metadata, dates, and review provenance. It then produces static HTML and runs the publishing audit. The audit parses the rendered HTML rather than assuming a particular attribute order. It rejects missing or duplicate titles, descriptions, canonicals, headings, malformed or duplicate JSON-LD entities, broken internal links and anchors, missing assets, incorrect Open Graph dimensions, sitemap/feed drift, search crawler blocking, draft leakage, and missing Markdown companions. It requires both PDF downloads and checks linked PDFs for a PDF header and end marker; those checks do not replace a visual or accessibility review. The content audit also fails when a PDF handout's recorded source SHA-256 no longer matches its Markdown source, so an edit made during review cannot ship without regenerating the PDF (`python3 scripts/generate-downloads.py`) and inspecting its pages. It makes no request to third-party websites.
+`npm run build` first checks content completeness, unique lesson order, prerequisites and cycles, metadata, dates, and review provenance. It then produces static HTML and runs the publishing audit. The audit parses the rendered HTML rather than assuming a particular attribute order. It rejects missing or duplicate titles, descriptions, canonicals, headings, malformed or duplicate JSON-LD entities, broken internal links and anchors, missing assets, incorrect Open Graph dimensions, sitemap/feed drift, search crawler blocking, draft leakage, and missing Markdown companions. It requires all four PDF downloads and checks linked PDFs for a PDF header and end marker; those checks do not replace a visual or accessibility review. The content audit also fails when a PDF handout's recorded source SHA-256 no longer matches its Markdown source, so an edit made during review cannot ship without regenerating the PDF (`python3 scripts/generate-downloads.py`) and inspecting its pages. It makes no request to third-party websites.
 
 The regression suite deliberately damages generated-site fixtures to prove these checks fail when they should. It tests root, repository, and nested deployment paths. The `Verify Bridge` CI workflow builds all three URL configurations and preserves artifacts for review. The separate Pages workflow publishes checked `main` revisions.
 
@@ -76,14 +76,31 @@ A prompt instruction cannot guarantee a model's behavior. People retain responsi
 
 Use the [pilot guide](../src/content/playbook/run-a-pilot.md) to run two sessions. Obtain voluntary consent, offer paper participation, and collect the minimum observations needed. Do not put learner names, private prompts, or identifying case details in public issues.
 
-Record aggregate evidence separately for each pilot:
+### First milestone for the AI-reviewed pilot
 
-| Pilot | Date and setting | Number opting in | Useful output within 10 minutes | Number able to identify an unsupported claim | Main friction points | Follow-up change |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Pending | Pending | Pending | Pending | Pending | Pending |
-| 2 | Pending | Pending | Pending | Pending | Pending | Pending |
+[Host a 15-minute trial](https://streamentry.github.io/Bridge/pilot/) with about five willing adults. Use the separate [learner task](https://streamentry.github.io/Bridge/pilot/task/) or its paper copy. Record prior exposure, hints, missing observations, repeat participation and whether a local facilitator led independently. The direct task tests finding and repairing an unsupported claim. Test navigation from the homepage separately. This short exercise alone cannot establish learning gains, long-term use, general AI proficiency or the quality of a live model.
 
-Distinguish completion among attendees from completion among people who started, and disclose missing follow-up. Small pilots are usability evidence, not a population estimate. The six-month targets in the project brief remain targets until observed.
+Apply the [predefined rule](../src/content/playbook/run-a-pilot.md) to each real trial separately. Keep failures in the record. Do not pool results or discard a weak session.
+
+| Count | Definition |
+| --- | --- |
+| N | People who consented to observation and started. Keep unfinished attempts in N. |
+| C | Starters who produced a correct invitation checked against all protected facts. |
+| V | People in C who also explained the unsupported claim using the source. |
+| T | People in C whose work passed within ten minutes of opening or receiving the task, including review time. |
+
+V and T may overlap. Each must reach 80% of N rounded up. Five starters require four for each target. Six require five. Missing or inconsistent counts, unknown safety status or zero starters leave the trial unassessed. A serious privacy incident, consequential error missed in review or inaccessible core task blocks progression until addressed. Handle incidents privately.
+
+For the first usability milestone, require two separately evidenced trials meeting both targets with no unresolved blocker. Fix or explicitly account for major friction before repeating, preferably with another group and facilitator. Identify repeats and retests. A small trial can reveal an obstacle even if the target is met. Human review and the [six-month goals](../PROJECT_BRIEF.md) remain separate.
+
+### Trial evidence
+
+Use the [local observation sheet](../public/downloads/bridge-pilot-observation.md). Only with separate permission and safe aggregation, use the [public report form](https://github.com/streamentry/Bridge/issues/new?template=pilot-report.yml). Check that reports describe distinct real sessions before recording them. Never attach local sheets or publish private correspondence.
+
+| Trial | Source, broad setting and version | N | C | V | T | Blocker, main friction and change | Decision |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Pending | — | — | — | — | Pending | Unassessed |
+| 2 | Pending | — | — | — | — | Pending | Unassessed |
 
 ## Authorized AI-reviewed pilot publication
 

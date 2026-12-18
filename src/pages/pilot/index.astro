@@ -1,0 +1,198 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import Icon from '../../components/Icon.astro';
+import LastVerified from '../../components/LastVerified.astro';
+import PilotCounts from '../../components/PilotCounts.astro';
+import { SITE, withBase } from '../../lib/site';
+const reportUrl = SITE.repository + '/issues/new?template=pilot-report.yml';
+---
+
+<PageLayout
+  title="Host a 15-minute Bridge trial"
+  description="Try a fictional book swap task with a small group. Use a phone or print two sheets, check the result, and report only safe group totals."
+  path="/pilot/"
+  eyebrow="Book swap v1 · Host only"
+  heading="Host a 15-minute trial."
+  lead="Invite about five adults to spot a mistake in a fictional AI draft and write a reliable invitation. Use paper or a phone. No login or chatbot needed."
+>
+  <div class="kit">
+    <div>
+      <h2 class="icon-label">
+        <Icon name="print" /> Print or share
+      </h2>
+      <p>One learner sheet each. Keep the host key separate.</p>
+      <div class="action-links">
+        <a class="button button-small" href={withBase('/downloads/bridge-pilot-task.pdf')} download>
+          <Icon name="download" size={17} /> Learner PDF
+        </a>
+        <a
+          class="button button-small button-secondary"
+          href={withBase('/downloads/bridge-pilot-host.pdf')}
+          download
+        >
+          <Icon name="download" size={17} /> Host PDF
+        </a>
+      </div>
+      <a class="text-link" href={withBase('/pilot/task/')}>
+        <Icon name="link" size={18} /> Open learner page
+      </a>
+    </div>
+    {SITE.url === 'https://streamentry.github.io/Bridge/' && (
+      <figure>
+        <img
+          src={withBase('/downloads/bridge-pilot-qr.svg')}
+          alt="QR code for the online learner page"
+          width="164"
+          height="164"
+        />
+        <figcaption>Scan to start · Online</figcaption>
+      </figure>
+    )}
+  </div>
+
+  <section>
+    <h2>
+      <Icon name="people" /> 1. Ask first <span>2 min</span>
+    </h2>
+    <p>
+      Explain who sees the tally and when you’ll destroy it. Ask separately before sharing group
+      totals. Skip names, recordings and real records.
+    </p>
+    <blockquote>
+      “You can use paper, take part without being counted or stop at any time. We’re testing the
+      instructions. May I count your attempt and how long a checked answer takes?”
+    </blockquote>
+    <a href={withBase('/playbook/privacy-and-consent/')}>Consent guide</a>
+  </section>
+
+  <section>
+    <h2>
+      <Icon name="clock" /> 2. Start the task <span>10 min</span>
+    </h2>
+    <p>
+      Start when each person first opens or receives the task. Time through your check. Let people
+      finish late. Record hints separately. Keep the answer private during the task.
+    </p>
+    <details class="disclosure">
+      <summary>
+        <span class="icon-label">
+          <Icon name="check" size={20} /> Host answer key
+        </span>
+      </summary>
+      <div class="disclosure-body">
+        <p>
+          <strong>Room 4 is unsupported.</strong> Ask which words in the original note tell them
+          this.
+        </p>
+        <p>
+          Check for a book swap, Tuesday, 4 to 5 pm, one book to bring and a clearly unconfirmed
+          room. Reject added claims.
+        </p>
+        <p>
+          <strong>Possible repair</strong>
+        </p>
+        <blockquote>
+          Join our book swap on Tuesday, 4 to 5 pm. Bring one book. The room is still unconfirmed.
+        </blockquote>
+      </div>
+    </details>
+    <a class="text-link" href={withBase('/downloads/bridge-pilot-observation.md')} download>
+      <Icon name="list" size={18} /> Local tally sheet (Markdown)
+    </a>
+  </section>
+
+  <section>
+    <h2>
+      <Icon name="list" /> 3. Count & discuss <span>3 min</span>
+    </h2>
+    <PilotCounts />
+    <p>
+      Ask where people got stuck. Fix the biggest obstacle before a second group tries. Ask a
+      different host to lead if possible.
+    </p>
+    <a href={withBase('/playbook/run-a-pilot/')}>Two-trial protocol</a>
+  </section>
+
+  <section id="report">
+    <h2>
+      <Icon name="message" /> Share what happened
+    </h2>
+    <p>
+      Keep notes local and destroy them as agreed. Share only approved, non-identifying totals and
+      barriers. Skip public reporting if a small group could be identified.
+    </p>
+    <a class="button button-small" href={reportUrl}>
+      <Icon name="external" size={17} /> Report one trial
+    </a>
+    <p class="small muted">
+      Optional · Public on GitHub · Host account required. No counts are transferred.
+    </p>
+  </section>
+  <LastVerified
+    author={SITE.author}
+    date={new Date('2026-12-18')}
+    version="1.0.0"
+    reviewStatus="needs-human-review"
+  />
+</PageLayout>
+
+<style>
+  .kit {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 14px;
+    background: var(--mint);
+    border-radius: 10px;
+    padding: 22px;
+  }
+  figure {
+    margin: 0;
+    color: var(--ink);
+    font-size: 13px;
+    text-align: center;
+  }
+  img {
+    display: block;
+    margin-bottom: 4px;
+  }
+  section {
+    padding: 30px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  h2 {
+    font-size: clamp(21px, 4vw, 26px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  h2 span {
+    margin-left: auto;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  blockquote {
+    margin: 16px 0;
+    padding-left: 16px;
+    border-left: 3px solid var(--green);
+  }
+  p {
+    margin-block: 12px;
+  }
+  .action-links {
+    margin-block: 16px 8px;
+    gap: 10px;
+  }
+  .disclosure {
+    margin: 16px 0 10px;
+  }
+  @media print {
+    section,
+    .kit {
+      padding: 10px 0;
+    }
+  }
+</style>

@@ -4,6 +4,10 @@
 
 No learner accounts. No application analytics. No hosted prompts or personal records. All essential content is static HTML and works without JavaScript.
 
+**[Open Bridge](https://streamentry.github.io/Bridge/)** · **[Host a 15-minute trial](https://streamentry.github.io/Bridge/pilot/)** · [Learner task](https://streamentry.github.io/Bridge/pilot/task/) · [Current offline kit](https://streamentry.github.io/Bridge/downloads/bridge-offline-kit.zip)
+
+The first usability milestone is [two real groups testing Bridge](docs/VALIDATION.md#first-milestone-for-the-ai-reviewed-pilot). Both trials are pending. With about five volunteers, try the fictional book swap on paper or a phone. Count checked results, verification and timing locally. Share only approved, non-identifying totals.
+
 ![Bridge’s AI-reviewed pilot homepage with pending human and community validation, icon navigation, and a fictional invitation example.](docs/screenshots/v0.1.3/home-hero.png)
 
 ## Project status
@@ -16,7 +20,7 @@ The **v0.1.3 AI-reviewed pilot** contains the software and editorial scope from 
 | 12 English lessons, each at most 20 minutes | Written; human editorial review pending |
 | Intake summarizer, plain-language translator, follow-up drafter | Written; synthetic prompt smoke evidence tracked separately |
 | Six community guides, facilitator notes, ten workshop slides | Written; human editorial review pending |
-| Two printable PDFs and five editable workshop templates | Included |
+| Four printable PDFs and seven editable workshop templates | Included |
 | Complete offline ZIP, opened directly in a browser | Included; no installation or local server required |
 | Sitemap, RSS, canonicals, JSON-LD, generated `llms.txt`, Markdown companions | Implemented and audited at build time |
 | Content graph, publishing regression checks, browser checks, CI | Included |
@@ -27,9 +31,9 @@ Read [the latest technical verification](docs/VERIFICATION-0.1.3.md), [initial v
 
 ## Use the complete kit without installing anything
 
-Download the [v0.1.3 AI-reviewed offline pilot kit](releases/bridge-offline-kit-v0.1.3.zip), extract the entire ZIP, and open **`bridge-offline/index.html`** in a browser. Keep the complete folder together when sharing it. All lessons, blueprints, community guides, workshop slides, editable templates, PDFs, and recorded model checks are included. External sources are marked online and still need internet.
+Download the [current AI-reviewed offline pilot kit](https://streamentry.github.io/Bridge/downloads/bridge-offline-kit.zip), extract the entire ZIP, and open **`bridge-offline/index.html`** in a browser. Keep the complete folder together when sharing it. All lessons, blueprints, community guides, workshop slides, editable templates, PDFs, and recorded model checks are included. External sources are marked online and still need internet.
 
-No Node installation, local server, JavaScript, model account, or internet connection is needed to read the extracted kit. Select prompt text to copy it; use the browser's Print command. Some mobile file viewers restrict local HTML navigation; the PDFs and Markdown files provide an alternative. The kit preserves pending human-review and community-validation labels; it does not establish that a local pilot happened. See [offline instructions and integrity checks](docs/OFFLINE.md) and the [archive checksum](releases/bridge-offline-kit-v0.1.3.zip.sha256).
+No Node installation, local server, JavaScript, model account, or internet connection is needed to read the extracted kit. Select prompt text to copy it; use the browser's Print command. Some mobile file viewers restrict local HTML navigation; the PDFs and Markdown files provide an alternative. The kit preserves pending human-review and community-validation labels; it does not establish that a local pilot happened. See [offline instructions and integrity checks](docs/OFFLINE.md) and the [current checksum](https://streamentry.github.io/Bridge/downloads/bridge-offline-kit.zip.sha256). The [original v0.1.3 snapshot](releases/bridge-offline-kit-v0.1.3.zip) and [its checksum](releases/bridge-offline-kit-v0.1.3.zip.sha256) predate the trial materials.
 
 ## Run locally
 
@@ -89,6 +93,7 @@ The checker currently needs a narrowly scoped npm override to align `@napi-rs/wa
 | `/learn/` | The 12-lesson curriculum and lesson navigation |
 | `/build/` | Three prompts and complete review workflows |
 | `/playbook/` | Session planning, adaptation, consent, local replication, case studies, and pilot validation |
+| `/pilot/` | Book swap v1 host instructions, separate learner task, local calculator and optional public report |
 | `/downloads/` | Printable PDFs, editable templates, and offline guidance |
 | `/slides/` | Ten browser-presentable workshop slides with facilitator notes |
 | `/about/` | Mission, editorial status, attribution, and corrections |
@@ -114,7 +119,7 @@ The initial collection remains `needs-human-review`. The pilot publication decis
 
 ## Offline and printable materials
 
-The PDFs and editable source templates are committed under `public/downloads/`. The facilitator kit is three A4 pages; the privacy checklist is two. Both retain source attribution and editorial status. The ten workshop slides use the same fictional notice, protected facts, and 90-minute agenda as the kit, including its break and second practice exercise.
+The PDFs and editable source templates are committed under `public/downloads/`. The facilitator kit is three A4 pages; the privacy checklist is two. The Book swap learner and host sheets each fit one page. The host QR code links to the original online learner page. All four retain source attribution and editorial status. The ten workshop slides use the same fictional notice, protected facts, and 90-minute agenda as the kit, including its break and second practice exercise.
 
 To regenerate PDFs after editing their Markdown source:
 
@@ -185,6 +190,7 @@ The original specification is preserved in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 ## Contribute, report, or govern
 
 - **Report a correction or outdated model behavior:** [Correction form](https://github.com/streamentry/Bridge/issues/new?template=correction.yml)
+- [Report one real pilot](https://github.com/streamentry/Bridge/issues/new?template=pilot-report.yml) with consented group totals only.
 - **Share a community session report (no attendee PII):** [Workshop Report form](https://github.com/streamentry/Bridge/issues/new?template=workshop-report.yml)
 - **Governance & design:** [AGENTS.md](AGENTS.md) · [DESIGN.md](DESIGN.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
 

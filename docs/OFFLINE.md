@@ -4,11 +4,13 @@ The offline kit makes the teaching site portable to a workshop computer with a b
 
 ## For a workshop host
 
-1. Download the newest pilot snapshot from the [versioned offline kits](../releases/README.md) (newest first), or the website's `bridge-offline-kit.zip`, before the session.
+1. Download the [current kit](https://streamentry.github.io/Bridge/downloads/bridge-offline-kit.zip) before the session. The [versioned snapshots](../releases/README.md) predate Book swap v1.
 2. Extract the entire archive. Do not open a page inside an archive preview.
 3. Open `index.html` inside the extracted `bridge-offline` folder in a web browser.
 4. Follow the saved navigation to the curriculum, blueprints, community guides, slides, and downloads. Keep the complete folder together when copying it to another device.
 5. Select prompt text and use the device's Copy command. Use the browser's Print command to print a page or save it as a PDF.
+
+For Book swap v1, open **Groups → Host a 15-min trial**. Print one learner page per person and a separate host sheet. Use the local learner link offline. Scanning the QR code opens the original website and needs internet. The paper count rule works without the optional calculator. Keep the tally local.
 
 Links marked **online** are references or services outside this saved kit and need internet. External source documents, chatbot services, and videos are not downloaded. The original canonical URLs, attribution, example labels, and editorial status remain with the pages. A saved copy does not establish that the planned source website is live.
 
@@ -19,7 +21,7 @@ Some mobile file viewers restrict navigation between local files. If that happen
 `scripts/offline-export.mjs` reads the completed web build from `dist/` and creates a separate `offline/` directory. It leaves `dist/` unchanged.
 
 - Local navigation, assets, fragment links, and Markdown companions point to relative files that exist in the extracted folder. Directory routes become explicit `index.html` paths.
-- Executable scripts and their unused copy/print controls are removed. JSON-LD is preserved as source metadata. Text selection and the browser's own Print command remain available.
+- Executable scripts and the local calculator and unused copy/print controls are removed. JSON-LD is preserved as source metadata. Text selection and the browser's own Print command remain available.
 - External navigation is visibly identified. Automatically loaded network resources, active embeds, and uncompiled CSS imports fail the export instead of silently making it depend on internet access.
 - Saved pages contain a short offline-use notice and `noindex` metadata. Use the normal web build when hosting a website; this kit is a reading copy.
 - `LICENSE`, `LICENSE-CONTENT.md`, and `OFFLINE_README.md` stay with the kit.
