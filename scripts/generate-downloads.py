@@ -6,7 +6,7 @@ Run from any directory: python scripts/generate-downloads.py
 
 PDF metadata records the exact source SHA-256. After editing a Markdown kit,
 regenerate its PDF and inspect the rendered pages before publishing. The parser
-intentionally supports only the small Markdown subset used by these two kits;
+intentionally supports only the small Markdown subset used by these kits;
 an unsupported construct raises an error instead of silently dropping content.
 """
 
@@ -17,6 +17,7 @@ import html
 from pathlib import Path
 import re
 
+from reportlab.graphics.barcode import qrencoder
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -38,6 +39,8 @@ DOWNLOADS = ROOT / "public" / "downloads"
 KITS = (
     ("bridge-facilitator-kit", "COMMUNITY FIELD GUIDE", "Facilitator kit"),
     ("bridge-privacy-checklist", "WORKSHOP HANDOUT", "Privacy checklist"),
+    ("bridge-pilot-host", "BOOK SWAP    /    HOST ONLY", "Book swap v1 - host", "2026-12-18"),
+    ("bridge-pilot-task", "BOOK SWAP    /    LEARNER", "Book swap v1 - learner", "2026-12-18"),
 )
 INK = colors.HexColor("#193d32")
 TEXT = colors.HexColor("#344c43")
@@ -140,12 +143,45 @@ def inline(text: str) -> str:
     return escaped
 
 
-def markdown_flowables(source: str) -> list:
+def learner_qr(url: str):
+    """Share the learner task without embedding the answer or calling a QR service."""
+    qr = qrencoder.QRCode(4, qrencoder.QRErrorCorrectLevel.M)
+    qr.addData(url)
+    qr.make()
+    count = qr.getModuleCount()
+    size = count + 8  # Quiet zone of four modules on each side.
+    dots = [(x + 4, y + 4) for y in range(count) for x in range(count) if qr.isDark(y, x)]
+    path = "".join(f"M{x} {y}h1v1h-1z" for x, y in dots)
+    (DOWNLOADS / "bridge-pilot-qr.svg").write_text(
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" shape-rendering="crispEdges">'
+        f'<rect fill="white" width="{size}" height="{size}"/><path fill="#193d32" d="{path}"/></svg>\n',
+        encoding="utf-8",
+    )
+
+    def draw(canvas):
+        canvas.saveState()
+        canvas.translate(PAGE_WIDTH - MARGIN - size * 2, PAGE_HEIGHT - 54)
+        canvas.setFillColor(INK)
+        for x, y in dots:
+            canvas.rect(2 * x, -2 * (y + 1), 2, 2, stroke=0, fill=1)
+        canvas.restoreState()
+
+    return draw
+
+
+def markdown_flowables(source: str, *, host=False, learner=False) -> list:
     """Render headings, paragraphs, lists, fenced code, and simple tables."""
     lines = source.splitlines()
     story: list = []
     index = 0
     saw_title = False
+    heading = STYLES["KitHeading"]
+    body = STYLES["KitBody"]
+    if host:
+        heading = ParagraphStyle("HostHeading", parent=heading, spaceBefore=8, spaceAfter=4)
+        body = ParagraphStyle("HostBody", parent=body, fontSize=9.8, leading=13.9, spaceAfter=6)
+    if learner:
+        body = ParagraphStyle("TaskBody", parent=body, fontSize=11, leading=16)
     while index < len(lines):
         line = lines[index].strip()
         if not line:
@@ -209,7 +245,7 @@ def markdown_flowables(source: str) -> list:
             index += 1
             continue
         if line.startswith("## "):
-            story.append(Paragraph(inline(line[3:]), STYLES["KitHeading"]))
+            story.append(Paragraph(inline(line[3:]), heading))
             index += 1
             continue
         if line.startswith("### "):
@@ -240,8 +276,17 @@ def markdown_flowables(source: str) -> list:
             paragraph.append(next_line)
             index += 1
         text = " ".join(paragraph)
-        style = "KitMeta" if text.startswith("Version 0.1.0") else "KitBody"
-        story.append(Paragraph(inline(text), STYLES[style]))
+        style = STYLES["KitMeta"] if text.startswith("Version 0.1.0") else body
+        if learner and text.startswith(("Book swap on", "Join us for")):
+            style = ParagraphStyle(
+                "Source", parent=body, borderPadding=6, leftIndent=6, rightIndent=6,
+                spaceBefore=5, backColor=MINT if text.startswith("Book") else colors.HexColor("#fff2d8"),
+            )
+        if learner and re.fullmatch("_+", text):
+            story.append(Table([[""]], colWidths=[WIDTH - 12], rowHeights=[24],
+                               style=[("LINEBELOW", (0, 0), (0, 0), 0.6, MUTED)]))
+        else:
+            story.append(Paragraph(inline(text), style))
     return story
 
 
@@ -263,27 +308,36 @@ def page_decoration(canvas, doc, *, category: str, short_title: str) -> None:
     canvas.restoreState()
 
 
-def generate(stem: str, category: str, short_title: str) -> None:
+def generate(stem: str, category: str, short_title: str, edition="2026-12-12") -> None:
     source_path = DOWNLOADS / f"{stem}.md"
     source_bytes = source_path.read_bytes()
     source = source_bytes.decode("utf-8")
     digest = hashlib.sha256(source_bytes).hexdigest()
     output = DOWNLOADS / f"{stem}.pdf"
     title = source.splitlines()[0].removeprefix("# ")
+    host = stem == "bridge-pilot-host"
+    learner = stem == "bridge-pilot-task"
+    draw_qr = learner_qr(re.search(r"^Learner page (https://\S+)$", source, re.M)[1]) if host else None
     # Stable metadata makes the exact source edition easy to verify. Generated
     # PDFs remain ordinary committed assets; no Python is needed to build Astro.
     document = SimpleDocTemplate(
         str(output), pagesize=A4, leftMargin=MARGIN, rightMargin=MARGIN,
         topMargin=65, bottomMargin=57, title=title,
         author="Bridge contributors (AI-assisted draft; human review pending)",
-        subject=f"Source: {source_path.name}; SHA-256: {digest}; edition: 2026-12-12",
+        subject=f"Source: {source_path.name}; SHA-256: {digest}; edition: {edition}",
         creator="Bridge scripts/generate-downloads.py",
-        pageCompression=1,
+        pageCompression=1, invariant=1,
     )
-    decorate = lambda canvas, doc: page_decoration(
-        canvas, doc, category=category, short_title=short_title,
-    )
-    document.build(markdown_flowables(source), onFirstPage=decorate, onLaterPages=decorate)
+
+    def decorate(canvas, doc):
+        page_decoration(canvas, doc, category=category, short_title=short_title)
+        if draw_qr:
+            draw_qr(canvas)
+
+    document.build(markdown_flowables(source, host=host, learner=learner),
+                   onFirstPage=decorate, onLaterPages=decorate)
+    if (host or learner) and document.page != 1:
+        raise ValueError(f"{stem} must fit on a single sheet")
     print(f"Generated {output.relative_to(ROOT)} from {source_path.name}; source SHA-256 {digest}")
 
 

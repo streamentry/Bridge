@@ -362,7 +362,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const result = auditSite({
     dist: process.argv[2] || join(project, 'dist'), sourceDir: join(project, 'src/content'),
-    requiredDownloads: ['downloads/bridge-facilitator-kit.pdf', 'downloads/bridge-privacy-checklist.pdf'],
+    requiredDownloads: ['downloads/bridge-facilitator-kit.pdf', 'downloads/bridge-privacy-checklist.pdf', 'downloads/bridge-pilot-host.pdf', 'downloads/bridge-pilot-task.pdf'],
   });
   if (result.errors.length) {
     console.error(`Publishing audit failed with ${result.errors.length} issue(s):`);

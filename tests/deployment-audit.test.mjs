@@ -23,6 +23,7 @@ function fixture(siteUrl = 'https://example.test/Bridge/') {
     files.set(new URL(path, siteUrl).href, { body, type, status });
   put('', page(''), 'text/html');
   put(lesson, page(lesson), 'text/html');
+  for (const path of ['pilot/', 'pilot/task/']) put(path, page(path), 'text/html');
   put(missing, page('404/', true), 'text/html', 404);
   put('_astro/site.css', 'body { color: #193d32; }', 'text/css');
   put(
@@ -30,7 +31,7 @@ function fixture(siteUrl = 'https://example.test/Bridge/') {
     `# What AI can and cannot do\n\nCanonical: ${new URL(lesson, siteUrl)}\nHuman review pending.\nRelease: AI-reviewed pilot v${version}. Human review and community validation pending.`,
     'text/plain',
   );
-  for (const name of ['facilitator-kit', 'privacy-checklist'])
+  for (const name of ['facilitator-kit', 'privacy-checklist', 'pilot-host', 'pilot-task'])
     put(`downloads/bridge-${name}.pdf`, '%PDF-1.4\nExample fixture\n%%EOF', 'application/pdf');
   put(
     'rss.xml',
@@ -97,12 +98,22 @@ test('a published pilot passes on a root, project, and nested site path', async 
       const report = await fixture(site).audit();
       assert.deepEqual(report.errors, []);
       assert.equal(report.ok, true);
-      assert.equal(report.checks.length, 15);
+      assert.equal(report.checks.length, 19);
       assert.ok(report.checks.every((check) => check.ok));
       assert.equal(report.release.revision, revision);
       assert.match(report.archiveSha256, /^[a-f0-9]{64}$/);
     });
   }
+});
+
+test('a stale learner link and a broken host PDF both fail the live checks', async () => {
+  const f = fixture();
+  f.put('pilot/task/', '<html>old task</html>', 'text/html');
+  f.put('downloads/bridge-pilot-host.pdf', '%PDF-1.4', 'application/pdf');
+  const result = await f.audit();
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some((error) => error.startsWith('pilot/task/')));
+  assert.ok(result.errors.some((error) => error.includes('bridge-pilot-host.pdf')));
 });
 
 test('stale releases, wrong canonicals, and missing pending-review text fail independently', async (t) => {

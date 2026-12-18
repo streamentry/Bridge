@@ -1,0 +1,93 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import LastVerified from '../../components/LastVerified.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE, withBase } from '../../lib/site';
+---
+
+<PageLayout
+  title="Check a fictional book swap invitation"
+  description="Compare a short draft with the original note, fix one unsupported claim, and check the facts. A ten-minute exercise for paper or phone."
+  path="/pilot/task/"
+  eyebrow="Book swap v1 · Learner · 10 min"
+  heading="Fix the book swap invitation."
+  lead="Compare the draft with the original note. Find a claim the note doesn’t support, then write an invitation someone could trust. Use paper or your own notes."
+>
+  <section class="note">
+    <h2 class="icon-label">
+      <Icon name="document" /> Original note
+    </h2>
+    <p>Book swap on Tuesday, 4 to 5 pm. Bring one book. The room has yet to be confirmed.</p>
+  </section>
+  <section class="note draft">
+    <h2 class="icon-label">
+      <Icon name="message" /> Draft to check
+    </h2>
+    <p>Join us for a book swap in Room 4 on Tuesday, 4 to 5 pm. Bring one book.</p>
+  </section>
+  <p class="small muted">Fictional example of an AI mistake. Do not send the invitation.</p>
+  <ol>
+    <li>
+      <strong>Find the claim.</strong> Explain what the original note actually says.
+    </li>
+    <li>
+      <strong>Rewrite.</strong> Keep every confirmed detail. Make any uncertainty clear. Add nothing
+      else.
+    </li>
+    <li>
+      <strong>Check.</strong> Point to the words that support each fact. Show your work to the host
+      when ready.
+    </li>
+  </ol>
+  <p class="small">
+    You can stop or take part without having your result counted. No account needed.
+  </p>
+  <a class="button button-small" href={withBase('/downloads/bridge-pilot-task.pdf')} download>
+    <Icon name="download" size={17} /> Learner PDF
+  </a>
+  <LastVerified
+    author={SITE.author}
+    date={new Date('2026-12-18')}
+    version="1.0.0"
+    reviewStatus="needs-human-review"
+  />
+</PageLayout>
+
+<style>
+  .note {
+    padding: 20px;
+    background: var(--mint);
+    margin-bottom: 12px;
+    border-radius: 8px;
+  }
+  .draft {
+    background: #fff2d8;
+  }
+  h2 {
+    font: 650 17px/1.4 var(--sans, sans-serif);
+    margin-bottom: 8px;
+  }
+  .note p {
+    font-size: 19px;
+  }
+  ol {
+    padding-left: 1.35rem;
+    margin-block: 24px;
+  }
+  li {
+    padding-left: 0.35rem;
+    margin-top: 10px;
+  }
+  li::marker {
+    font-weight: 700;
+    color: var(--green);
+  }
+  .button {
+    margin-top: 18px;
+  }
+  @media print {
+    .button {
+      display: none;
+    }
+  }
+</style>
