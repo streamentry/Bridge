@@ -39,10 +39,16 @@ const server = spawn(
     '127.0.0.1',
     '--port',
     String(freePort),
+    // This suite picks its own free port and stops its own server, so it must
+    // neither consult nor write Astro's shared preview lock file.
+    '--ignore-lock',
   ],
   {
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
+    // Astro's preview CLI runs the server in a separate process, so signalling
+    // the CLI alone leaves the server listening. Own the process group instead.
+    detached: true,
   },
 );
 let serverLog = '';
@@ -52,6 +58,17 @@ server.stdout.on('data', (chunk) => {
 server.stderr.on('data', (chunk) => {
   serverLog += chunk;
 });
+
+function stopPreviewServer() {
+  if (server.pid === undefined) return;
+  try {
+    // Negative pid signals the whole group, reaching the server process that
+    // the CLI started, not just the CLI.
+    process.kill(-server.pid, 'SIGTERM');
+  } catch {
+    server.kill('SIGTERM');
+  }
+}
 let browser;
 let extractedKit;
 async function checkLearnerTask(page) {
@@ -590,5 +607,5 @@ try {
   writeFileSync(join(output, 'browser-report.json'), `${JSON.stringify(report, null, 2)}\n`);
   await browser?.close();
   if (extractedKit) rmSync(extractedKit, { recursive: true, force: true });
-  server.kill('SIGTERM');
+  stopPreviewServer();
 }
