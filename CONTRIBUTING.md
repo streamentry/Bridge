@@ -18,7 +18,7 @@ Thank you for helping make practical AI skills accessible, private, and offline-
 The current release is an **AI-reviewed pilot**. Human review and community validation remain pending, including in offline copies. The [publication policy](docs/VALIDATION.md#authorized-ai-reviewed-pilot-publication) permits this pilot after technical checks and AI-assisted review; a human-reviewed, field-validated launch still requires actual human reviews and two documented local pilots. Preserve these distinctions in content and release notes.
 
 ## Verification
-Run locally (Node `^22.13.0 || >=24.0.0`):
+Run locally (Node `^22.23.4 || >=24.0.0`):
 ```sh
 npm ci
 npm run verify

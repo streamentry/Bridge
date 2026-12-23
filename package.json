@@ -6,7 +6,7 @@
   "description": "Open AI lessons, practical tool blueprints, and a local community playbook.",
   "license": "MIT",
   "engines": {
-    "node": "^22.13.0 || >=24.0.0"
+    "node": "^22.23.4 || >=24.0.0"
   },
   "scripts": {
     "dev": "astro dev --host 0.0.0.0",
@@ -21,10 +21,10 @@
     "package:offline": "node scripts/offline-export.mjs && node scripts/package-offline.mjs"
   },
   "dependencies": {
-    "@astrojs/mdx": "5.0.6",
+    "@astrojs/mdx": "8.2.0",
     "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.8",
-    "astro": "6.4.8"
+    "astro": "7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -41,6 +41,10 @@
     "@napi-rs/wasm-runtime": {
       "@emnapi/core": "2.0.0-beta.3",
       "@emnapi/runtime": "2.0.0-beta.3"
+    },
+    "svgo": {
+      "css-what": "8.1.0",
+      "domutils": "4.1.2"
     }
   }
 }

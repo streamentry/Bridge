@@ -37,7 +37,7 @@ No Node installation, local server, JavaScript, model account, or internet conne
 
 ## Run locally
 
-Use **Node 22.13 or newer in the 22.x line, or Node 24+**, and npm. `.nvmrc` selects the latest Node 22 patch.
+Use **Node 22.23.4 or newer in the 22.x line, or Node 24+**, and npm. `.nvmrc` selects the latest Node 22 patch.
 
 ```sh
 git clone https://github.com/streamentry/Bridge.git
@@ -179,7 +179,7 @@ Prefer an observable improvement: a beginner completes a task with less help, a 
 
 ## Sources and implementation decisions
 
-- [Astro 6 upgrade guide](https://docs.astro.build/en/guides/upgrade-to/v6/): runtime and content-schema changes.
+- [Astro 7 upgrade guide](https://docs.astro.build/en/guides/upgrade-to/v7/): runtime and content-schema changes.
 - [Astro content collections](https://docs.astro.build/en/guides/content-collections/): typed build-time content and routing.
 - [Astro deployment to GitHub Pages](https://docs.astro.build/en/guides/deploy/github/): `site`, `base`, and deployment behavior.
 - [Google Search guidance on generative AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide): ordinary search foundations remain relevant; special discovery files do not guarantee citations.
