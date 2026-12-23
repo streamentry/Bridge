@@ -58,6 +58,20 @@ The override is scoped to SVGO, so the copies of `css-what` and `domutils` that 
 
 Bridge's two SVG files live in `public/` and are copied verbatim, so SVGO does not transform them: `dist/favicon.svg` and `dist/downloads/bridge-pilot-qr.svg` hash identically to their sources. The override therefore changes the audited dependency surface, not any published byte. `css-select` 6.0.0 declares `domutils` 3, so this pin deliberately crosses a major version; no 3.x release fixes the advisories above, and weakening the audit was the alternative. Build output, the publishing audit, and the browser suite were re-run after the override.
 
+## The advisory gate
+
+`npm run audit:deps` runs `npm audit --omit=dev --audit-level=moderate`, and CI runs it as the separate `Shipped dependency advisories` job. It reads the committed lockfile, so it needs no install and does not depend on a build.
+
+`--omit=dev` is deliberate. It gates what Bridge actually ships to a reader; advisories that only reach Cheerio, Playwright, or the type checker are still reported by a plain `npm audit` but do not block content work. The gate is scoped this way so that it stays credible: a check that fires on things nobody can exploit gets switched off.
+
+When the gate fails, the recorded order of preference is:
+
+1. Upgrade the package that introduces the advisory.
+2. If no release in the current major fixes it, upgrade the major, re-run every check in [AGENTS.md](../AGENTS.md), and record the version change here.
+3. If the fix only exists outside the range a dependency declares, pin it with a narrow `overrides` entry scoped to that dependency, and record the advisory IDs, the pinned versions, and the effect on published output here.
+
+Raising `--audit-level`, adding per-advisory exceptions, or dropping `--omit=dev` to hide a production advisory are not on that list.
+
 ## Regression and reproducibility
 
 `tests/toolchain.test.mjs` resolves `astro2tsx` through the installed checker and language server. It verifies that the conversion function exists and actually converts a small typed Astro component. This catches the observed failure even if a package can technically be imported.

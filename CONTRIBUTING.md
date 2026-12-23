@@ -22,5 +22,6 @@ Run locally (Node `^22.23.4 || >=24.0.0`):
 ```sh
 npm ci
 npm run verify
+npm run audit:deps
 ```
-All pull requests must pass `Verify Bridge` CI checks (content audit, Astro build, offline ZIP kit, SEO audit, and browser accessibility smoke checks).
+All pull requests must pass `Verify Bridge` CI checks (content audit, Astro build, offline ZIP kit, SEO audit, shipped dependency advisories, and browser accessibility smoke checks).

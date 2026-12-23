@@ -20,4 +20,5 @@ The 13 December 2026 release decision authorizes **v0.1.3 as an AI-reviewed pilo
 Before merging any change:
 - `npm run verify` (`npm run check && npm test && npm run build`, which runs `audit-content.mjs`, `astro build`, offline packaging, and build-failing `audit-seo.mjs`).
 - `npm run test:browser` (Playwright/Axe browser verification in CI).
+- `npm run audit:deps` (`npm audit --omit=dev --audit-level=moderate`). CI runs this as its own job. Never raise the level or add exceptions to make it pass: pin the fixed version in `overrides` and record the assessment in [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md). Development-only advisories are reported but not gated, because no shipped file depends on them.
 - Never weaken `scripts/audit-seo.mjs`, `scripts/audit-content.mjs`, or Zod content schemas to make a failing check pass.
