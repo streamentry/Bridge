@@ -189,6 +189,40 @@ test('draft leakage and missing Markdown companions are detected', (t) => {
   assert.match(errors, /Published content lacks a Markdown companion: tools\/published/);
 });
 
+test('content without an explicit draft: false is a draft, as the content schema says', async (t) => {
+  const drafts = {
+    unmarked: '---\ntitle: No draft key\n---\nBody.',
+    commented: '---\ndraft: true # waiting for review\n---\nBody.',
+    capitalized: '---\ndraft: True\n---\nBody.',
+    quoted: '---\ndraft: "false"\n---\nBody.',
+    nested: '---\nsteps:\n  draft: false\n---\nBody.',
+    broken: '---\ndraft: [false\n---\nBody.',
+    bare: 'No frontmatter at all.',
+  };
+  await t.test('an unpublished draft is not reported as a missing page', () => {
+    const f = fixture(t);
+    for (const [slug, source] of Object.entries(drafts)) f.put(`source/learn/${slug}.md`, source);
+    assert.deepEqual(f.audit({ sourceDir: join(f.dir, 'source') }).errors, []);
+  });
+  await t.test('a published draft is reported as leaked', () => {
+    const f = fixture(t);
+    for (const [slug, source] of Object.entries(drafts)) {
+      f.put(`source/learn/${slug}.md`, source);
+      f.put(`content/learn/${slug}.md`, 'Accidentally published draft.');
+    }
+    const errors = f.audit({ sourceDir: join(f.dir, 'source') }).errors;
+    for (const slug of Object.keys(drafts)) assert.ok(errors.includes(`Draft content was published: learn/${slug}`), slug);
+    assert.equal(errors.length, Object.keys(drafts).length);
+  });
+  await t.test('explicit draft: false still requires the page and its companion', () => {
+    const f = fixture(t);
+    f.put('source/learn/public.md', '---\r\ndraft: false # included in the pilot\r\n---\r\nBody.');
+    const errors = f.audit({ sourceDir: join(f.dir, 'source') }).errors.join('\n');
+    assert.match(errors, /Published content lacks an HTML page: learn\/public/);
+    assert.match(errors, /Published content lacks a Markdown companion: learn\/public/);
+  });
+});
+
 test('SITE_URL normalization rejects credentials and ambiguous URLs', () => {
   assert.equal(normalizeSiteUrl('https://example.test/Bridge').href, 'https://example.test/Bridge/');
   assert.throws(() => normalizeSiteUrl('https://user:secret@example.test/'));
