@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load } from 'cheerio';
+import { parseDocument } from 'yaml';
 
 const DEFAULT_SITE = 'https://streamentry.github.io/Bridge/';
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -12,6 +13,20 @@ function walk(directory) {
     const path = join(directory, entry.name);
     return entry.isDirectory() ? walk(path) : [path];
   }).sort();
+}
+
+/**
+ * The content schema defaults `draft` to true, so only an explicit boolean
+ * `draft: false` publishes. Anything else, including frontmatter that cannot be
+ * read, is a draft here: a page built from it is a leak, not a missing page.
+ */
+export function isPublishedSource(source) {
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source)?.[1];
+  if (frontmatter === undefined) return false;
+  const document = parseDocument(frontmatter, { uniqueKeys: true, prettyErrors: false });
+  if (document.errors.length) return false;
+  const data = document.toJS();
+  return Boolean(data) && typeof data === 'object' && !Array.isArray(data) && data.draft === false;
 }
 
 export function normalizeSiteUrl(value = DEFAULT_SITE) {
@@ -340,12 +355,10 @@ export function auditSite({ dist = 'dist', siteUrl = process.env.SITE_URL || DEF
   if (sourceDir && existsSync(sourceDir)) {
     for (const [collection, route] of Object.entries(collections)) {
       for (const file of walk(join(sourceDir, collection)).filter((path) => /\.mdx?$/.test(path))) {
-        const source = readFileSync(file, 'utf8');
-        const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(source)?.[1] ?? '';
         const slug = relative(join(sourceDir, collection), file).split(sep).join('/').replace(/\.mdx?$/, '');
         const pageUrl = new URL(`${route}/${slug}/`, site).href;
         const companion = join(root, 'content', collection, `${slug}.md`);
-        if (/^draft:\s*true\s*$/m.test(frontmatter)) {
+        if (!isPublishedSource(readFileSync(file, 'utf8'))) {
           if (pages.has(pageUrl) || existsSync(companion)) errors.push(`Draft content was published: ${collection}/${slug}`);
         } else {
           if (!pages.has(pageUrl)) errors.push(`Published content lacks an HTML page: ${collection}/${slug}`);
