@@ -7,6 +7,36 @@ const COLLECTIONS = ['learn', 'tools', 'playbook'];
 import { STALE_AFTER_DAYS as DEFAULT_STALE_AFTER_DAYS } from '../src/lib/recheck.mjs';
 import { auditDownloadSources } from './audit-downloads.mjs';
 const DAY_MS = 86_400_000;
+/** A blueprint section that only names redaction, without saying what to remove, is not a checklist. */
+const REDACTION_MIN_CHARS = 200;
+const ANCHOR_SHAPE = /^[\p{L}\p{N}][\p{L}\p{N}\p{M}-]*$/u;
+
+/** Heading slug in the form Astro's Markdown renderer emits, so a declared anchor can be matched against a page's own headings. */
+function headingSlug(text) {
+  return text.trim().toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s-]/gu, '').replace(/\s+/gu, '-');
+}
+
+/**
+ * Markdown sections outside fenced code blocks, each with the text up to the next heading.
+ * Prompt blocks in blueprints contain `#` lines that are sample text, not page structure.
+ */
+function markdownSections(body) {
+  const sections = [];
+  let fence = null;
+  for (const line of String(body ?? '').split(/\r?\n/)) {
+    const fenceMatch = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
+    if (fenceMatch) {
+      if (!fence) fence = fenceMatch[1];
+      else if (fenceMatch[1][0] === fence[0] && fenceMatch[1].length >= fence.length) fence = null;
+      continue;
+    }
+    if (fence) continue;
+    const heading = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
+    if (heading) sections.push({ title: heading[2].trim(), slug: headingSlug(heading[2]), lines: [] });
+    else if (sections.length) sections.at(-1).lines.push(line);
+  }
+  return sections.map(({ lines, ...section }) => ({ ...section, text: lines.join('\n').trim() }));
+}
 
 function filesIn(directory) {
   if (!existsSync(directory)) return [];
@@ -104,6 +134,18 @@ export function auditContent({
         if (!Number.isInteger(data.order) || data.order < 1) fail('lesson order must be a positive integer');
         if (!Number.isInteger(data.duration) || data.duration < 1 || data.duration > 20) fail('lesson duration must be between 1 and 20 minutes');
         if (!Array.isArray(data.prerequisites) || data.prerequisites.some((id) => typeof id !== 'string')) fail('prerequisites must be a list of lesson IDs');
+      }
+      // AGENTS.md standard 3: a blueprint must prominently carry its redaction checklist. The
+      // privacy risk level is a schema field shown beside the page; the checklist is in the body,
+      // so each blueprint declares which of its own headings holds it.
+      if (collection === 'tools') {
+        const anchor = typeof data.redactionAnchor === 'string' ? data.redactionAnchor.trim() : '';
+        if (!anchor || !ANCHOR_SHAPE.test(anchor)) fail('redactionAnchor must be the heading slug of the section listing what to remove before using a model');
+        else {
+          const section = markdownSections(entry.body).find((heading) => heading.slug === anchor);
+          if (!section) fail(`redactionAnchor "${anchor}" names no heading on this page`);
+          else if (section.text.length < REDACTION_MIN_CHARS) fail(`the redaction section "${section.title}" has ${section.text.length} characters of guidance; a blueprint must say what to remove (at least ${REDACTION_MIN_CHARS})`);
+        }
       }
     }
   }

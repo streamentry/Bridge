@@ -17,6 +17,7 @@ outputs:
   - "A draft summary with a source line for each factual claim"
   - "A separate list of unknowns and contradictions"
 privacyRisk: high
+redactionAnchor: what-should-you-remove-before-using-a-model
 duration: 20
 modelTested: "Workspace-agent smoke check: 4 of 4 synthetic cases accepted, 12 December 2026"
 steps:
