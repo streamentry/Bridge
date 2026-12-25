@@ -9,7 +9,7 @@ import { auditContent, recheckSchedule } from '../scripts/audit-content.mjs';
 function fixture(t) {
   const contentDir = mkdtempSync(join(tmpdir(), 'bridge-content-'));
   t.after(() => rmSync(contentDir, { recursive: true, force: true }));
-  const write = (id, overrides = {}, collection = 'learn') => {
+  const write = (id, overrides = {}, collection = 'learn', body = 'Start with a small, fictional example and compare the result with its source.\n') => {
     const data = {
       title: `Practical Bridge lesson about ${id}`,
       description: `Learn a practical community skill with the ${id} lesson, including a fictional exercise and source checks.`,
@@ -19,7 +19,7 @@ function fixture(t) {
     };
     const file = join(contentDir, collection, `${id}.md`);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `---\n${stringify(data)}---\nStart with a small, fictional example and compare the result with its source.\n`);
+    writeFileSync(file, `---\n${stringify(data)}---\n${body}`);
   };
   const audit = (options = {}) => auditContent({ contentDir, today: '2026-12-12', minimums: { learn: 1, tools: 0, playbook: 0 }, ...options });
   return { write, audit, contentDir };
@@ -138,4 +138,65 @@ test('the re-check schedule lists published pages by earliest due date', (t) => 
   ]);
   assert.equal(recheckSchedule({ contentDir: f.contentDir, staleAfterDays: 1 })[0].recheckBy, '2026-11-02');
   assert.throws(() => recheckSchedule({ contentDir: f.contentDir, staleAfterDays: 0 }), /positive whole number/);
+});
+
+// AGENTS.md standard 3: every tool blueprint must prominently include a privacy risk level
+// and a redaction checklist. The level is a schema field; these cover the checklist, which
+// the audit locates through the heading the blueprint itself declares.
+const REDACTION_BODY = `## What should you remove before using a model?
+
+- Names, contact details, account identifiers, signatures, and exact addresses.
+- Health, immigration, legal, financial, or family details that could identify a person.
+- Free-text details that reconnect a person to a place, rare event, or small group.
+
+Inspect the text locally first; never ask a chatbot to redact a real record for you.
+
+## Which prompt should you copy?
+
+\`\`\`text
+## This heading is sample prompt text, not a section of the page.
+\`\`\`
+`;
+
+function blueprint(f, overrides = {}, body = REDACTION_BODY) {
+  const data = { privacyRisk: 'high', redactionAnchor: 'what-should-you-remove-before-using-a-model', ...overrides };
+  f.write('intake', data, 'tools', body);
+  // A draft or non-English blueprint cannot meet the published English minimum.
+  const tools = data.draft === false && (data.locale ?? 'en') === 'en' ? 1 : 0;
+  return f.audit({ minimums: { learn: 0, tools, playbook: 0 } }).errors;
+}
+
+test('a blueprint whose declared redaction section exists and gives guidance passes', (t) => {
+  assert.deepEqual(blueprint(fixture(t)), []);
+});
+
+test('a blueprint without a usable declared redaction section cannot pass', (t) => {
+  const f = fixture(t);
+  for (const redactionAnchor of [undefined, '   ', 'What should you remove?', '-leading-hyphen']) {
+    assert.ok(blueprint(f, { redactionAnchor }).some((error) => error.includes('redactionAnchor must be the heading slug')), `accepted ${redactionAnchor}`);
+  }
+});
+
+test('a declared redaction anchor that names no heading on the page cannot pass', (t) => {
+  const errors = blueprint(fixture(t), { redactionAnchor: 'what-should-you-remove' });
+  assert.ok(errors.some((error) => error.includes('names no heading')), errors.join('\n'));
+});
+
+test('a heading inside a fenced code block is not a redaction section', (t) => {
+  const errors = blueprint(fixture(t), { redactionAnchor: 'this-heading-is-sample-prompt-text-not-a-section-of-the-page' });
+  assert.ok(errors.some((error) => error.includes('names no heading')), errors.join('\n'));
+});
+
+test('a near-empty redaction section cannot pass', (t) => {
+  const stub = '## What should you remove before using a model?\n\nRemove private details.\n\n## Next\n\nCopy the prompt below and keep the five-field review sheet open beside it while you work.\n';
+  const errors = blueprint(fixture(t), {}, stub);
+  assert.ok(errors.some((error) => error.includes('characters of guidance')), errors.join('\n'));
+});
+
+test('the redaction requirement applies to blueprints in any locale, drafts included', (t) => {
+  const f = fixture(t);
+  const vietnamese = '## Bạn nên bỏ những gì trước khi dùng mô hình?\n\n- Tên, chi tiết liên lạc, mã tài khoản, chữ ký và địa chỉ chính xác của một người.\n- Chi tiết y tế, pháp lý hoặc tài chính có thể nhận ra hoặc gây hại cho một người nào đó.\n- Hướng dẫn nằm trong ghi chú, liên kết hoặc phần chân thư được sao chép vào đây.\n';
+  assert.deepEqual(blueprint(f, { locale: 'vi', draft: true, redactionAnchor: 'bạn-nên-bỏ-những-gì-trước-khi-dùng-mô-hình' }, vietnamese), []);
+  assert.ok(blueprint(f, { locale: 'vi', draft: true, redactionAnchor: 'what-should-you-remove-before-using-a-model' }, vietnamese)
+    .some((error) => error.includes('names no heading')));
 });

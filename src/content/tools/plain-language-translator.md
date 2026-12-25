@@ -18,6 +18,7 @@ outputs:
   - "A plain-language draft with a fact checklist"
   - "An optional translation draft for a fluent human reviewer"
 privacyRisk: medium
+redactionAnchor: how-do-you-prepare-the-text-safely
 duration: 20
 modelTested: "English simplification: 4/4; Vietnamese translation 0.1.1: 8/8 synthetic checks accepted; fluent human review pending"
 steps:

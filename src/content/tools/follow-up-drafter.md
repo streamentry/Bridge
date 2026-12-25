@@ -17,6 +17,7 @@ outputs:
   - "A short unsent draft"
   - "A list of missing information and a send checklist"
 privacyRisk: medium
+redactionAnchor: what-should-stay-out-of-the-prompt
 duration: 15
 modelTested: "Version 0.1.2: 4 of 4 workspace-agent cases accepted after a recorded fix"
 steps:

@@ -45,6 +45,8 @@ const tools = defineCollection({
       inputs: z.array(z.string()).min(1),
       outputs: z.array(z.string()).min(1),
       privacyRisk: z.enum(['low', 'medium', 'high']),
+      // Heading slug of the section listing what to remove before using a model.
+      redactionAnchor: z.string().regex(/^[\p{L}\p{N}][\p{L}\p{N}\p{M}-]*$/u),
       duration: z.number().int().positive(),
       steps: z.array(step).min(1),
       modelTested: z.string(),
